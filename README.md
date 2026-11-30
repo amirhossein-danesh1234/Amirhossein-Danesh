@@ -28,6 +28,8 @@ Edit `src/data/profile.ts` for identity and links, `src/data/now.ts` for the fre
 
 `scripts/deploy.ps1` verifies that the clean local commit matches GitHub main, builds `dist/`, uploads a timestamped archive through the `amirhossein-danesh` SSH alias, and switches the server's atomic release symlink. Each release records its Git SHA in `REVISION`. Production serves static files through Nginx on origin HTTP port 80; ArvanCloud handles public HTTPS. The `app` subdomain redirects to the main site. Pass `-SshAlias` to use another explicitly configured host.
 
+Esferizname is served at the root of `esferizname.amirhossein-danesh.ir` from `public/esferizname/index.html`. Its Nginx virtual host accepts origin HTTP and HTTPS. Provision the Certbot certificate named `esferizname.amirhossein-danesh.ir` before activating a release on a fresh host. Use `scripts/deploy.ps1 -StaticOnly` for static-only changes that leave the Hamnava service untouched.
+
 ## Hamnava music notebook
 
 https://music.amirhossein-danesh.ir uses the same release as the profile, with a dedicated Nginx virtual host. The Astro page is served from `dist/music/index.html`. A loopback Node 22.18+ service on port 3102 stores pieces in `/var/lib/hamnava/pieces.sqlite`. The release replaces code and leaves the service's persistent state directory intact.

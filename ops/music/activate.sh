@@ -82,13 +82,14 @@ fi
 systemctl reload nginx
 
 check_origin() {
-  local host=$1 path=$2
-  echo "Checking $host$path on the origin"
-  curl -fsS --max-time 5 --retry 4 --retry-delay 1 --retry-all-errors --resolve "$host:80:127.0.0.1" "http://$host$path" >/dev/null
+  local host=$1 path=$2 scheme=${3:-http} port=${4:-80}
+  echo "Checking $scheme://$host$path on the origin"
+  curl -fsS --max-time 5 --retry 4 --retry-delay 1 --retry-all-errors --resolve "$host:$port:127.0.0.1" "$scheme://$host$path" >/dev/null
 }
 
 check_origin amirhossein-danesh.ir /
 check_origin esferizname.amirhossein-danesh.ir /
+check_origin esferizname.amirhossein-danesh.ir / https 443
 if [[ $mode == full ]]; then
   check_origin music.amirhossein-danesh.ir /
   check_origin music.amirhossein-danesh.ir /api/pieces
