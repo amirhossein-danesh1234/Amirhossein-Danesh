@@ -1,4 +1,7 @@
-param([string]$SshAlias = 'amirhossein-danesh')
+param(
+    [string]$SshAlias = 'amirhossein-danesh',
+    [switch]$StaticOnly
+)
 $ErrorActionPreference = 'Stop'
 function Assert-Exit([string]$Step) {
     if ($LASTEXITCODE -ne 0) { throw "$Step failed (exit $LASTEXITCODE)" }
@@ -18,13 +21,14 @@ Assert-Exit 'Build'
 Set-Content -LiteralPath (Join-Path $root 'dist/REVISION') -Value $revision -Encoding ascii
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $archive = Join-Path $env:TEMP "amirhossein-danesh-$stamp.tar.gz"
-tar -czf $archive -C $root dist ops/music
+tar -czf $archive -C $root dist ops/music ops/esferizname.nginx.conf
 Assert-Exit 'Archive'
 scp $archive "${SshAlias}:/tmp/"
 Assert-Exit 'Upload'
 $remoteArchive = "/tmp/$(Split-Path $archive -Leaf)"
 $releasePath = "/var/www/amirhossein-danesh.ir/releases/$stamp"
-$remoteCommand = "set -eu; mkdir '$releasePath'; tar -xzf '$remoteArchive' -C '$releasePath'; chmod -R a+rX '$releasePath'; bash '$releasePath/ops/music/activate.sh' '$releasePath' '$remoteArchive'"
+$mode = if ($StaticOnly) { 'static' } else { 'full' }
+$remoteCommand = "set -eu; mkdir '$releasePath'; tar -xzf '$remoteArchive' -C '$releasePath'; chmod -R a+rX '$releasePath'; bash '$releasePath/ops/music/activate.sh' '$releasePath' '$remoteArchive' '$mode'"
 ssh $SshAlias $remoteCommand
 Assert-Exit 'Release activation'
 Remove-Item -LiteralPath $archive -Force

@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>اسفریزنامه | شجره‌نامه دانشگاهی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      --font-display: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      --font-brand: 'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif;
+
+      /* Dark Classy Palette */
+      --bg-base: #070b14;
+      --bg-elevated: rgba(15, 22, 38, 0.84);
+      --bg-card: rgba(18, 26, 44, 0.9);
+      --bg-card-hover: rgba(25, 36, 60, 0.96);
+      --bg-glass: rgba(12, 18, 32, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(226, 185, 84, 0.38);
+      --text-primary: #f5f2eb;
+      --text-secondary: #9aa5b8;
+      --text-muted: #667389;
+
+      /* Lineage Accents */
+      --gold: #e6c15a;
+      --gold-soft: rgba(230, 193, 90, 0.14);
+      --gold-glow: rgba(230, 193, 90, 0.32);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.13);
+      --teal-glow: rgba(45, 212, 191, 0.28);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --rose-glow: rgba(251, 113, 133, 0.3);
+
+      --dot-color: rgba(230, 193, 90, 0.08);
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      --shadow-glow: 0 18px 44px -10px rgba(0, 0, 0, 0.8);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* Ambient Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 82% 12%, var(--gold-soft), transparent 42%),
+        radial-gradient(circle at 14% 85%, var(--teal-soft), transparent 44%),
+        radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-brand);
+      font-size: clamp(1.25rem, 3.2vw, 1.62rem);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.35;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .brand-sub .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 12px;
+      background: rgba(128, 128, 128, 0.12);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--gold);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      border-color: var(--border-gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Controls / Filter Strip */
+    .controls-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .controls-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 0 0 185px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 33px;
+      padding: 0 32px 0 26px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-clear {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(128, 128, 128, 0.2);
+      color: var(--text-primary);
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+
+    .search-clear.visible {
+      display: grid;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      height: 33px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .pill .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .pill[data-filter="all"].active {
+      border-color: var(--border-gold);
+      color: var(--text-primary);
+      background: var(--gold-soft);
+    }
+
+    .pill[data-filter="main"].active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .pill[data-filter="adopted"].active {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .pill[data-filter="unclaimed"].active {
+      border-color: var(--rose);
+      color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Tree Viewport */
+    .tree-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tree-viewport:active {
+      cursor: grabbing;
+    }
+
+    .tree-viewport.hidden {
+      display: none;
+    }
+
+    .tree-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      direction: ltr;
+    }
+
+    .edges-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke-linecap: round;
+      transition: opacity 0.3s ease, stroke-width 0.3s ease, filter 0.3s ease;
+    }
+
+    .edge-path.type-main {
+      stroke: var(--gold);
+      stroke-width: 2.5;
+    }
+
+    .edge-path.type-adopted {
+      stroke: var(--teal);
+      stroke-width: 2.2;
+      stroke-dasharray: 7 5;
+    }
+
+    .edge-path.type-unclaimed {
+      stroke: var(--rose);
+      stroke-width: 2.3;
+      stroke-dasharray: 10 4 3 4;
+    }
+
+    .edge-path.dimmed {
+      opacity: 0.14;
+    }
+
+    .edge-path.highlighted {
+      stroke-width: 3.8;
+      opacity: 1;
+    }
+
+    /* Node Cards */
+    .node-card {
+      position: absolute;
+      direction: rtl;
+      width: 296px;
+      overflow: hidden;
+      background: linear-gradient(165deg, rgba(22, 31, 52, 0.94), rgba(12, 18, 32, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 17px;
+      padding: 15px 16px 14px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 12px 28px -10px rgba(0, 0, 0, 0.72);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.28s ease,
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease,
+                  background 0.25s ease;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .node-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      border-radius: 0 0 4px 4px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .node-card:hover {
+      background: linear-gradient(165deg, rgba(28, 39, 64, 0.96), rgba(15, 22, 38, 0.98));
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .node-card.type-root {
+      border-color: rgba(230, 193, 90, 0.36);
+      background:
+        radial-gradient(circle at 88% 0%, rgba(230, 193, 90, 0.16), transparent 58%),
+        linear-gradient(165deg, rgba(25, 33, 52, 0.95), rgba(12, 17, 30, 0.98));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 232, 170, 0.14),
+        0 14px 34px -10px rgba(0, 0, 0, 0.8),
+        0 0 26px -10px var(--gold-glow);
+    }
+
+    .node-card.type-root::before,
+    .node-card.type-main::before {
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .node-card.type-adopted::before {
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+    }
+
+    .node-card.type-unclaimed::before {
+      background: repeating-linear-gradient(90deg, var(--rose) 0 6px, transparent 6px 11px);
+      opacity: 0.78;
+    }
+
+    .node-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1.5px var(--gold), var(--shadow-glow);
+      transform: scale(1.025);
+      z-index: 8;
+    }
+
+    .node-card.type-adopted.selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1.5px var(--teal), var(--shadow-glow);
+    }
+
+    .node-card.type-unclaimed.selected {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 1.5px var(--rose), var(--shadow-glow);
+    }
+
+    .node-card.search-match {
+      box-shadow: 0 0 0 2px var(--gold), 0 0 22px var(--gold-glow);
+    }
+
+    .node-card.dimmed {
+      opacity: 0.24;
+      filter: grayscale(0.45);
+    }
+
+    .gen-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(128, 128, 128, 0.12);
+      padding: 2px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.1px;
+    }
+
+    .student-id {
+      font-size: 0.7rem;
+      font-weight: 600;
+      direction: ltr;
+      unicode-bidi: isolate;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      background: rgba(230, 193, 90, 0.08);
+      border: 1px solid rgba(230, 193, 90, 0.24);
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .node-card.type-adopted .student-id {
+      color: var(--teal);
+      background: rgba(45, 212, 191, 0.08);
+      border-color: rgba(45, 212, 191, 0.26);
+    }
+
+    .node-card.type-unclaimed .student-id {
+      color: var(--rose);
+      background: rgba(251, 113, 133, 0.08);
+      border-color: rgba(251, 113, 133, 0.28);
+    }
+
+    .rel-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .rel-badge.root {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .rel-badge.main {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .rel-badge.adopted {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .rel-badge.unclaimed {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .node-body {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+      margin-top: 2px;
+    }
+
+    .avatar svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .drawer-avatar svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .avatar.root {
+      background: linear-gradient(135deg, #f3d98b, #b88a1e);
+      color: #161209;
+      box-shadow: 0 4px 12px var(--gold-glow);
+    }
+
+    .avatar.main {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .avatar.adopted {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+
+    .avatar.unclaimed {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px dashed rgba(251, 113, 133, 0.45);
+    }
+
+    .node-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .node-name {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .node-subtitle {
+      font-size: 0.75rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .node-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .collapse-btn {
+      border: 1px solid var(--border-subtle);
+      background: rgba(128, 128, 128, 0.1);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .collapse-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Floating Canvas Toolbar */
+    .canvas-controls {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 16px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 7px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .canvas-controls .icon-btn {
+      width: 38px;
+      height: 38px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* Legend Pill */
+    .legend-card {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: 16px;
+      z-index: 20;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      padding: 9px 13px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100% - 92px);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .legend-line {
+      width: 20px;
+      height: 0;
+      border-top-width: 2.5px;
+      display: inline-block;
+    }
+
+    .legend-line.main { border-top-style: solid; border-top-color: var(--gold); }
+    .legend-line.adopted { border-top-style: dashed; border-top-color: var(--teal); }
+    .legend-line.unclaimed { border-top-style: dotted; border-top-color: var(--rose); }
+
+    /* Timeline / Generational View */
+    .timeline-view {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 18px 16px max(90px, env(safe-area-inset-bottom));
+      display: none;
+    }
+
+    .timeline-view.active {
+      display: block;
+    }
+
+    .timeline-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .gen-section {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .gen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .gen-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gen-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .gen-num svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .gen-title {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .gen-count {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .gen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
+    }
+
+    .timeline-card {
+      position: static;
+      width: 100%;
+    }
+
+    /* Detail Drawer / Bottom Sheet */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-drawer {
+      position: fixed;
+      z-index: 50;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-height: 78dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-gold);
+      border-radius: 24px 24px 0 0;
+      padding: 10px 18px max(24px, env(safe-area-inset-bottom));
+      box-shadow: var(--shadow-glow);
+      transform: translateY(105%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .detail-drawer.open {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .detail-drawer {
+        top: 16px;
+        bottom: 16px;
+        left: 16px;
+        right: auto;
+        width: 370px;
+        max-height: none;
+        border-radius: 22px;
+        border: 1px solid var(--border-gold);
+        transform: translateX(-115%);
+        padding: 18px 20px;
+      }
+
+      .detail-drawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-handle {
+        display: none;
+      }
+    }
+
+    .drawer-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.45;
+      margin: 2px auto 14px;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .drawer-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      font-size: 1.15rem;
+    }
+
+    .drawer-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .drawer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .drawer-section {
+      margin-top: 15px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .drawer-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lineage-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .path-chip {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 9px;
+      background: rgba(128, 128, 128, 0.11);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .path-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .path-chip.current {
+      background: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .path-arrow {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .rel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rel-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: right;
+      width: 100%;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    .rel-link-card:hover {
+      border-color: var(--border-gold);
+      background: rgba(128, 128, 128, 0.14);
+      transform: translateX(-2px);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(128, 128, 128, 0.08);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .stat-lbl {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .drawer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--gold);
+      color: #111;
+    }
+
+    .empty-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+
+    @media (max-width: 520px) {
+      .search-wrap {
+        flex: 0 0 175px;
+      }
+      .legend-card {
+        gap: 8px;
+        padding: 7px 10px;
+        font-size: 0.66rem;
+      }
+      .seg-btn {
+        padding: 6px 8px;
+        font-size: 0.73rem;
+      }
+    }
+    .edge-path.type-unclaimed { stroke: #ef4444; stroke-dasharray: 7 4; }
+    .legend-line.unclaimed { border-top-color: #ef4444; border-top-style: dashed; }
+    .node-name { white-space: normal; }
+    .desc-count { color: var(--text-secondary); font-weight: 600; }
+    .node-card.type-unclaimed { border: 1px dashed rgba(239,68,68,.55); }
+    .node-card.type-unclaimed .node-subtitle { color: var(--rose); }
+    .node-card .node-footer { margin-top: 9px; padding-top: 8px; }
+    .node-card .collapse-btn { white-space: nowrap; }
+    .node-card.type-unclaimed .node-footer .desc-count { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="app-shell">
+    <!-- Top Navigation & Filter Bar -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-text">
+            <h1 class="brand-title">اسفریزنامه</h1>
+            <div class="brand-sub">
+              <span>۴ نسل</span>
+              <span class="dot"></span>
+              <span>۱۶ عضو خاندان</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="segmented" role="tablist" aria-label="حالت نمایش">
+            <button class="seg-btn active" data-view="tree" role="tab" aria-selected="true">درختی</button>
+            <button class="seg-btn" data-view="timeline" role="tab" aria-selected="false">نسلی</button>
+          </div>
+          <button class="icon-btn" id="orientBtn" title="تغییر جهت درخت (عمودی / افقی)" aria-label="تغییر جهت درخت">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <path d="M10 6.5h4a3.5 3.5 0 0 1 3.5 3.5v4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-strip">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="نام یا شماره دانشجویی" autocomplete="off" />
+          <button class="search-clear" id="searchClear" aria-label="پاک کردن جستجو">×</button>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="فیلتر نسبت">
+          <button class="pill active" data-filter="all">همه (۱۶)</button>
+          <button class="pill" data-filter="main">
+            <span class="swatch" style="background: var(--gold)"></span>
+            بچه اصلی
+          </button>
+          <button class="pill" data-filter="adopted">
+            <span class="swatch" style="background: var(--teal)"></span>
+            گردن گرفته شده
+          </button>
+          <button class="pill" data-filter="unclaimed">
+            <span class="swatch" style="background: var(--rose)"></span>
+            والد اصلی گردن نگرفته
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Interactive Pan/Zoom Tree Canvas -->
+      <section class="tree-viewport" id="treeViewport" aria-label="بوم تعاملی شجره‌نامه">
+        <div class="tree-stage" id="treeStage">
+          <svg class="edges-svg" id="edgesSvg"></svg>
+          <div id="nodesLayer"></div>
+        </div>
+
+        <!-- Floating Canvas Controls -->
+        <div class="canvas-controls">
+          <button class="icon-btn" id="zoomInBtn" title="بزرگنمایی" aria-label="بزرگنمایی">+</button>
+          <button class="icon-btn" id="zoomOutBtn" title="کوچکنمایی" aria-label="کوچکنمایی">−</button>
+          <button class="icon-btn" id="fitBtn" title="جاگیری کامل در صفحه" aria-label="جاگیری کامل">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="resetBtn" title="نمایش همه و لغو انتخاب" aria-label="بازنشانی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-card" aria-label="راهنمای خطوط شجره‌نامه">
+          <span class="legend-item"><span class="legend-line main"></span> بچه اصلی</span>
+          <span class="legend-item"><span class="legend-line adopted"></span> گردن گرفته شده</span>
+          <span class="legend-item"><span class="legend-line unclaimed"></span> والد اصلی گردن نگرفته</span>
+        </div>
+      </section>
+
+      <!-- Mobile-friendly Generational Timeline View -->
+      <section class="timeline-view" id="timelineView" aria-label="نمای نسلی شجره‌نامه">
+        <div class="timeline-container" id="timelineContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detail Drawer / Bottom Sheet -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="detail-drawer" id="detailDrawer" aria-label="جزئیات عضو">
+    <div class="drawer-handle"></div>
+    <div id="drawerContent"></div>
+  </aside>
+
+  <script>
+    (() => {
+      // Exact lineage data
+      const PEOPLE = [
+        {
+          "id": "mohammadali-esfarizi",
+          "name": "محمدعلی مهدی اسفریزی",
+          "studentId": "40211038",
+          "parentId": null,
+          "relation": "root",
+          "generation": 1,
+          "rankLabel": "نسل اول",
+          "note": "بزرگ خاندان"
+        },
+        {
+          "id": "meraj-lotfi",
+          "name": "معراج لطفی",
+          "studentId": "40311038",
+          "parentId": "mohammadali-esfarizi",
+          "relation": "main",
+          "generation": 2,
+          "rankLabel": "نسل دوم",
+          "note": "بچه اصلی محمدعلی اسفریزی"
+        },
+        {
+          "id": "amirhossein-danesh",
+          "name": "امیرحسین دانش",
+          "studentId": "40311025",
+          "parentId": "mohammadali-esfarizi",
+          "relation": "adopted",
+          "generation": 2,
+          "rankLabel": "نسل دوم",
+          "note": "بچه گردن گرفته محمدعلی اسفریزی"
+        },
+        {
+          "id": "amirreza-hakimi",
+          "name": "امیررضا حکیمی",
+          "studentId": "40311402",
+          "parentId": "mohammadali-esfarizi",
+          "relation": "adopted",
+          "generation": 2,
+          "rankLabel": "نسل دوم",
+          "note": "بچه گردن گرفته محمدعلی اسفریزی"
+        },
+        {
+          "id": "farina-norouzi",
+          "name": "فرینا نوروزی",
+          "studentId": "40411038",
+          "parentId": "meraj-lotfi",
+          "relation": "main",
+          "generation": 3,
+          "rankLabel": "نسل سوم",
+          "note": "بچه اصلی معراج"
+        },
+        {
+          "id": "elham-banitamim",
+          "name": "الهام بنی تمیم",
+          "studentId": "40411008",
+          "parentId": "meraj-lotfi",
+          "relation": "adopted",
+          "generation": 3,
+          "rankLabel": "نسل سوم",
+          "note": "بچه گردن گرفته معراج"
+        },
+        {
+          "id": "samina",
+          "name": "ثمینا سعادتی نسب",
+          "studentId": "40411025",
+          "parentId": "amirhossein-danesh",
+          "relation": "main",
+          "generation": 3,
+          "rankLabel": "نسل سوم",
+          "note": "بچه اصلی امیرحسین"
+        },
+        {
+          "id": "mohammadali-deris",
+          "name": "محمدعلی دریس",
+          "studentId": "40411011",
+          "parentId": "amirhossein-danesh",
+          "relation": "adopted",
+          "generation": 3,
+          "rankLabel": "نسل سوم",
+          "note": "بچه گردن گرفته امیرحسین"
+        },
+        {
+          "id": "yekta-barani",
+          "name": "یکتا بارانی",
+          "studentId": "40411402",
+          "parentId": "amirreza-hakimi",
+          "relation": "unclaimed",
+          "generation": 3,
+          "rankLabel": "نسل سوم",
+          "note": "بچه اصلی امیررضا؛ گردن گرفته نشده"
+        },
+        {
+          "id": "arnika",
+          "name": "آرنیکا معینیان",
+          "studentId": "40511038",
+          "parentId": "farina-norouzi",
+          "relation": "main",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه اصلی فرینا"
+        },
+        {
+          "id": "sadra",
+          "name": "صدرا پالیزدار",
+          "studentId": "40511008",
+          "parentId": "elham-banitamim",
+          "relation": "main",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه اصلی الهام"
+        },
+        {
+          "id": "irsa",
+          "name": "ایرسا ریاحی",
+          "studentId": "40511017",
+          "parentId": "elham-banitamim",
+          "relation": "adopted",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه گردن گرفته الهام"
+        },
+        {
+          "id": "parmis-khodabakhshi",
+          "name": "پارمیس خدابخشی",
+          "studentId": "40511011",
+          "parentId": "mohammadali-deris",
+          "relation": "main",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه اصلی محمدعلی دریس"
+        },
+        {
+          "id": "motahareh-rasoulkhani",
+          "name": "مطهره رسول خانی",
+          "studentId": "40511015",
+          "parentId": "samina",
+          "relation": "main",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه اصلی ثمینا"
+        },
+        {
+          "id": "parsa-yazdani",
+          "name": "پارسا یزدانی",
+          "studentId": "40511042",
+          "parentId": "amirhossein-danesh",
+          "relation": "adopted",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه گردن گرفته امیرحسین"
+        },
+        {
+          "id": "niayesh-sadeghian",
+          "name": "نیایش صادقیان",
+          "studentId": "40411023",
+          "parentId": "amirhossein-danesh",
+          "relation": "adopted",
+          "generation": 3,
+          "rankLabel": "نسل سوم",
+          "note": "بچه گردن گرفته امیرحسین"
+        },
+        {
+          "id": "saba-salahi",
+          "name": "صبا صلاحی",
+          "studentId": "40511023",
+          "parentId": "niayesh-sadeghian",
+          "relation": "main",
+          "generation": 4,
+          "rankLabel": "نسل چهارم",
+          "note": "بچه اصلی نیایش"
+        }
+      ];
+
+      const RELATION_META = {
+        root: { label: 'بزرگ خاندان', short: 'بزرگ خاندان', icon: '✦' },
+        main: { label: 'بچه اصلی', short: 'بچه اصلی', icon: '✦' },
+        adopted: { label: 'بچه گردن گرفته', short: 'بچه گردن گرفته', icon: '◈' },
+        unclaimed: { label: 'گردن گرفته نشده', short: 'گردن گرفته نشده', icon: '✧' }
+      };
+
+      const GEN_TITLES = {
+        1: 'نسل ۴۰۲',
+        2: 'نسل ۴۰۳',
+        3: 'نسل ۴۰۴',
+        4: 'نسل ۴۰۵'
+      };
+
+      const peopleMap = new Map(PEOPLE.map(p => [p.id, p]));
+      const childrenMap = new Map(PEOPLE.map(p => [p.id, []])); // includes the unclaimed reference branch
+      PEOPLE.forEach(p => {
+        if (p.parentId && childrenMap.has(p.parentId)) {
+          childrenMap.get(p.parentId).push(p);
+        }
+      });
+
+      // State
+      const state = {
+        view: 'tree', // 'tree' | 'timeline'
+        orientation: 'vertical', // 'vertical' | 'horizontal'
+        filter: 'all',
+        search: '',
+        selectedId: null,
+        collapsed: new Set(),
+        positions: new Map(),
+        stageSize: { width: 1000, height: 800 },
+        transform: { x: 0, y: 0, scale: 1 }
+      };
+
+      // DOM refs
+      const treeViewport = document.getElementById('treeViewport');
+      const treeStage = document.getElementById('treeStage');
+      const edgesSvg = document.getElementById('edgesSvg');
+      const nodesLayer = document.getElementById('nodesLayer');
+      const timelineView = document.getElementById('timelineView');
+      const timelineContainer = document.getElementById('timelineContainer');
+      const drawer = document.getElementById('detailDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const drawerContent = document.getElementById('drawerContent');
+      const searchInput = document.getElementById('searchInput');
+      const searchClear = document.getElementById('searchClear');
+
+      // Helpers
+      function toPersianDigits(n) {
+        return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function getGenerationIcon(gen) {
+        const points = {
+          1: [[8,16.5],[16,16.5]],
+          2: [[12,6.5],[6.5,16.5],[17.5,16.5]],
+          3: [[12,5.5],[18.5,12],[12,18.5],[5.5,12]],
+          4: [[12,4.8],[19,10],[16.3,18.3],[7.7,18.3],[5,10]]
+        }[gen] || [];
+        const path = gen === 1 ? 'M12 5v4M12 9L8 15.5M12 9l4 6.5' : points.map((p,i) => `${i ? 'L' : 'M'}${p.join(' ')}`).join(' ')+'Z';
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="${path}" opacity="0.45"/>${points.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${gen === 1 ? 2.3 : gen === 2 ? 2.1 : 1.9}" fill="currentColor" stroke="none"/>`).join('')}</svg>`;
+      }
+
+      function entryGeneration(person) {
+        const year = Number(person.studentId?.slice(0,3));
+        return year >= 402 && year <= 405 ? year - 401 : person.generation;
+      }
+
+      function getAncestors(id) {
+        const set = new Set();
+        let curr = peopleMap.get(id);
+        while (curr && curr.parentId) {
+          set.add(curr.parentId);
+          curr = peopleMap.get(curr.parentId);
+        }
+        return set;
+      }
+
+      function getDescendants(id) {
+        const set = new Set();
+        const stack = [...(childrenMap.get(id) || [])];
+        while (stack.length) {
+          const node = stack.pop();
+          if (node.relation === 'unclaimed' || set.has(node.id)) continue;
+          set.add(node.id);
+          stack.push(...(childrenMap.get(node.id) || []));
+        }
+        return set;
+      }
+
+      function getLineagePath(id) {
+        const path = [];
+        let curr = peopleMap.get(id);
+        while (curr) {
+          path.unshift(curr);
+          curr = curr.parentId ? peopleMap.get(curr.parentId) : null;
+        }
+        return path;
+      }
+
+      function getHighlightedSet() {
+        if (!state.selectedId) return null;
+        const set = new Set([state.selectedId]);
+        getAncestors(state.selectedId).forEach(id => set.add(id));
+        getDescendants(state.selectedId).forEach(id => set.add(id));
+        (childrenMap.get(state.selectedId) || []).filter(p => p.relation === 'unclaimed').forEach(p => set.add(p.id));
+        return set;
+      }
+
+      function toEnglishDigits(s) {
+        return String(s).replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+      }
+
+      function matchesFilterAndSearch(person) {
+        const q = state.search.trim();
+        const qEn = toEnglishDigits(q);
+        const searchOk = !q || person.name.includes(q) || person.note.includes(q) || (person.studentId && person.studentId.includes(qEn));
+        const filterOk = state.filter === 'all' || person.relation === state.filter;
+        return searchOk && filterOk;
+      }
+
+      // Tree Layout Engine (Balanced Spine-Aligned: main child directly beneath, others distributed left & right)
+      function computeLayout() {
+        const isVert = state.orientation === 'vertical';
+        const NODE_W = 296;
+        const NODE_H = 130;
+        const SLOT_H = NODE_H;
+        const GAP_SIBLING = 22;
+        const GAP_LEVEL = isVert ? 68 : 82;
+        const PAD = 28;
+        const CARD_BREADTH = isVert ? NODE_W : SLOT_H;
+
+        function visChildren(id) {
+          if (state.collapsed.has(id)) return [];
+          return childrenMap.get(id) || [];
+        }
+
+        // Build relative subtree coordinates with spine child at offset = 0
+        // and side children balanced on both sides (+ = right/bottom, - = left/top)
+        function buildSubtree(id, depth, preferSide) {
+          const half = CARD_BREADTH / 2;
+          const kids = visChildren(id);
+          const rel = new Map();
+          rel.set(id, { offset: 0, depth });
+
+          if (kids.length === 0) {
+            return { min: -half, max: half, rel };
+          }
+
+          const spineKid = kids.find(k => k.relation === 'main') || (kids.length === 1 ? kids[0] : null);
+          const sideKids = spineKid ? kids.filter(k => k.id !== spineKid.id) : kids;
+
+          let min = -half;
+          let max = half;
+
+          if (spineKid) {
+            const sub = buildSubtree(spineKid.id, depth + 1, preferSide === 'pos' ? 'neg' : 'pos');
+            sub.rel.forEach((v, k) => rel.set(k, v));
+            min = Math.min(min, sub.min);
+            max = Math.max(max, sub.max);
+          }
+
+          const posKids = [];
+          const negKids = [];
+          if (sideKids.length === 1) {
+            if (preferSide === 'pos') posKids.push(sideKids[0]);
+            else negKids.push(sideKids[0]);
+          } else {
+            sideKids.forEach((sk, idx) => {
+              if (idx % 2 === 0) posKids.push(sk);
+              else negKids.push(sk);
+            });
+          }
+
+          let cursorPos = max;
+          posKids.forEach(pk => {
+            const sub = buildSubtree(pk.id, depth + 1, 'pos');
+            const shift = cursorPos + GAP_SIBLING - sub.min;
+            sub.rel.forEach((v, k) => rel.set(k, { offset: v.offset + shift, depth: v.depth }));
+            max = Math.max(max, sub.max + shift);
+            cursorPos = sub.max + shift;
+          });
+
+          let cursorNeg = min;
+          negKids.forEach(nk => {
+            const sub = buildSubtree(nk.id, depth + 1, 'neg');
+            const shift = cursorNeg - GAP_SIBLING - sub.max;
+            sub.rel.forEach((v, k) => rel.set(k, { offset: v.offset + shift, depth: v.depth }));
+            min = Math.min(min, sub.min + shift);
+            cursorNeg = sub.min + shift;
+          });
+
+          return { min, max, rel };
+        }
+
+        const rootId = 'mohammadali-esfarizi';
+        const tree = buildSubtree(rootId, 0, 'pos');
+        const positions = new Map();
+
+        if (isVert) {
+          const originX = PAD - tree.min;
+          let maxBottom = 0;
+          tree.rel.forEach((val, id) => {
+            const x = originX + val.offset - NODE_W / 2;
+            const y = PAD + (peopleMap.get(id).generation - 1) * (NODE_H + GAP_LEVEL);
+            positions.set(id, { x, y, w: NODE_W, h: NODE_H });
+            maxBottom = Math.max(maxBottom, y + NODE_H);
+          });
+          state.stageSize = {
+            width: PAD * 2 + (tree.max - tree.min),
+            height: maxBottom + PAD
+          };
+        } else {
+          const maxDepth = Math.max(...Array.from(tree.rel.keys()).map(id => peopleMap.get(id).generation - 1));
+          const totalW = PAD * 2 + (maxDepth + 1) * NODE_W + maxDepth * GAP_LEVEL;
+          const originY = PAD - tree.min;
+          tree.rel.forEach((val, id) => {
+            const depth = peopleMap.get(id).generation - 1;
+            const x = totalW - PAD - (depth + 1) * NODE_W - depth * GAP_LEVEL;
+            const y = originY + val.offset - SLOT_H / 2;
+            positions.set(id, { x, y, w: NODE_W, h: NODE_H });
+          });
+          state.stageSize = {
+            width: totalW,
+            height: PAD * 2 + (tree.max - tree.min)
+          };
+        }
+
+        state.positions = positions;
+      }
+
+      function createNodeCardHTML(person, isTimeline = false) {
+        const kids = childrenMap.get(person.id) || [];
+        const totalDesc = getDescendants(person.id).size;
+        const isCollapsed = state.collapsed.has(person.id);
+        const genIcon = getGenerationIcon(entryGeneration(person));
+
+        const idPill = person.studentId
+          ? `<span class="student-id">${toPersianDigits(person.studentId)}</span>`
+          : '<span></span>';
+
+        let kidAction = `<span class="desc-count">${toPersianDigits(totalDesc)} نواده</span>`;
+        if (kids.length > 0 && !isTimeline) {
+          kidAction = `
+            <button class="collapse-btn" data-collapse="${person.id}" aria-label="${isCollapsed ? 'باز کردن زیرشاخه' : 'بستن زیرشاخه'}">
+              <span>${toPersianDigits(totalDesc)} نواده</span>
+              <span>${isCollapsed ? '◂' : '▾'}</span>
+            </button>
+          `;
+        }
+
+        const footerHtml = `<div class="node-footer">${idPill}${kidAction}</div>`;
+
+        const subtitleHtml = person.note
+          ? `<div class="node-subtitle">${person.note}</div>`
+          : '';
+
+        return `
+          <div class="node-body">
+            <div class="avatar ${person.relation}" title="ورودی ${toPersianDigits(401 + entryGeneration(person))}">${genIcon}</div>
+            <div class="node-info">
+              <div class="node-name">${person.name}</div>
+              ${subtitleHtml}
+            </div>
+          </div>
+          ${footerHtml}
+        `;
+      }
+
+      function renderTree() {
+        computeLayout();
+        treeStage.style.width = state.stageSize.width + 'px';
+        treeStage.style.height = state.stageSize.height + 'px';
+        edgesSvg.setAttribute('width', state.stageSize.width);
+        edgesSvg.setAttribute('height', state.stageSize.height);
+        edgesSvg.setAttribute('viewBox', `0 0 ${state.stageSize.width} ${state.stageSize.height}`);
+
+        const highlighted = getHighlightedSet();
+        const hasSearchOrFilter = state.search.trim() !== '' || state.filter !== 'all';
+
+        // Render Node Cards first so we can measure exact card height
+        nodesLayer.innerHTML = '';
+        state.positions.forEach((pos, id) => {
+          const person = peopleMap.get(id);
+          const card = document.createElement('article');
+          let cls = `node-card type-${person.relation}`;
+          if (state.selectedId === id) cls += ' selected';
+
+          const isMatch = matchesFilterAndSearch(person);
+          if (highlighted) {
+            if (!highlighted.has(id)) cls += ' dimmed';
+          } else if (hasSearchOrFilter) {
+            if (!isMatch) cls += ' dimmed';
+            else if (state.search.trim() !== '') cls += ' search-match';
+          }
+
+          card.className = cls;
+          card.style.left = pos.x + 'px';
+          card.style.top = pos.y + 'px';
+          card.dataset.id = id;
+          card.innerHTML = createNodeCardHTML(person, false);
+          nodesLayer.appendChild(card);
+
+          if (card.offsetHeight) pos.h = card.offsetHeight;
+          if (card.offsetWidth) pos.w = card.offsetWidth;
+        });
+
+        // Render SVG Edges flush to exact measured card bounds
+        let svgHtml = '';
+        state.positions.forEach((pos, id) => {
+          const person = peopleMap.get(id);
+          if (!person.parentId || !state.positions.has(person.parentId)) return;
+
+          const pPos = state.positions.get(person.parentId);
+          let d = '';
+          if (state.orientation === 'vertical') {
+            const x1 = pPos.x + pPos.w / 2;
+            const y1 = pPos.y + pPos.h;
+            const x2 = pos.x + pos.w / 2;
+            const y2 = pos.y;
+            const midY = (y1 + y2) / 2;
+            if (person.generation - peopleMap.get(person.parentId).generation > 1) {
+              const bend = y1 + 45;
+              d = `M ${x1} ${y1} C ${x1} ${bend}, ${x2} ${bend}, ${x2} ${bend+24} L ${x2} ${y2}`;
+            } else d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+          } else {
+            const x1 = pPos.x;
+            const y1 = pPos.y + pPos.h / 2;
+            const x2 = pos.x + pos.w;
+            const y2 = pos.y + pos.h / 2;
+            const midX = (x1 + x2) / 2;
+            if (person.generation - peopleMap.get(person.parentId).generation > 1) {
+              const bend = x1 - 56;
+              d = `M ${x1} ${y1} C ${bend} ${y1}, ${bend+20} ${y2}, ${bend} ${y2} L ${x2} ${y2}`;
+            } else d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+          }
+
+          let cls = `edge-path type-${person.relation}`;
+          if (highlighted) {
+            const active = highlighted.has(id) && highlighted.has(person.parentId);
+            cls += active ? ' highlighted' : ' dimmed';
+          } else if (hasSearchOrFilter && !matchesFilterAndSearch(person)) {
+            cls += ' dimmed';
+          }
+
+          svgHtml += `<path class="${cls}" d="${d}" />`;
+        });
+        edgesSvg.innerHTML = svgHtml;
+      }
+
+      function renderTimeline() {
+        const highlighted = getHighlightedSet();
+        const hasSearchOrFilter = state.search.trim() !== '' || state.filter !== 'all';
+        timelineContainer.innerHTML = '';
+
+        [1, 2, 3, 4].forEach(gen => {
+          const members = PEOPLE.filter(p => p.generation === gen);
+          const visibleMembers = members.filter(p => {
+            if (!hasSearchOrFilter) return true;
+            return matchesFilterAndSearch(p);
+          });
+
+          if (visibleMembers.length === 0) return;
+
+          const section = document.createElement('section');
+          section.className = 'gen-section';
+          section.innerHTML = `
+            <div class="gen-header">
+              <div class="gen-title-group">
+                <div class="gen-num">${getGenerationIcon(gen)}</div>
+                <h2 class="gen-title">${GEN_TITLES[gen]}</h2>
+              </div>
+              <span class="gen-count">${toPersianDigits(visibleMembers.filter(p => p.relation !== 'unclaimed').length)} عضو${visibleMembers.some(p => p.relation === 'unclaimed') ? ' + ۱ خارج از خاندان' : ''}</span>
+            </div>
+            <div class="gen-grid"></div>
+          `;
+
+          const grid = section.querySelector('.gen-grid');
+          visibleMembers.forEach(person => {
+            const card = document.createElement('article');
+            let cls = `node-card timeline-card type-${person.relation}`;
+            if (state.selectedId === person.id) cls += ' selected';
+            if (highlighted && !highlighted.has(person.id)) cls += ' dimmed';
+            card.className = cls;
+            card.dataset.id = person.id;
+            card.innerHTML = createNodeCardHTML(person, true);
+            card.addEventListener('click', () => selectPerson(person.id, false));
+            grid.appendChild(card);
+          });
+
+          timelineContainer.appendChild(section);
+        });
+      }
+
+      function renderAll() {
+        renderTree();
+        renderTimeline();
+      }
+
+      // Transform & Camera Controls
+      function applyTransform(animate = false) {
+        treeStage.style.transition = animate ? 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+        treeStage.style.transform = `translate3d(${state.transform.x}px, ${state.transform.y}px, 0) scale(${state.transform.scale})`;
+      }
+
+      function fitToScreen(animate = true) {
+        const vw = treeViewport.clientWidth;
+        const vh = treeViewport.clientHeight;
+        if (!vw || !vh) return;
+        const sw = state.stageSize.width;
+        const sh = state.stageSize.height;
+        const pad = vw < 600 ? 22 : 48;
+        const scale = Math.min(1.08, Math.max(0.08, Math.min((vw - pad * 2) / sw, (vh - pad * 2) / sh)));
+        const x = (vw - sw * scale) / 2;
+        const y = Math.max(16, (vh - sh * scale) / 2);
+        state.transform = { x, y, scale };
+        applyTransform(animate);
+      }
+
+      function focusNodeOnCanvas(id) {
+        const pos = state.positions.get(id);
+        if (!pos) return;
+        const vw = treeViewport.clientWidth;
+        const vh = treeViewport.clientHeight;
+        const scale = Math.max(state.transform.scale, vw < 600 ? 0.86 : 1.0);
+        const cx = pos.x + pos.w / 2;
+        const cy = pos.y + pos.h / 2;
+        state.transform = {
+          scale,
+          x: vw / 2 - cx * scale,
+          y: (vh * 0.42) - cy * scale
+        };
+        applyTransform(true);
+      }
+
+      function zoomAt(factor, clientX, clientY) {
+        const rect = treeViewport.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const oldScale = state.transform.scale;
+        const newScale = Math.min(2.2, Math.max(0.08, oldScale * factor));
+        const ratio = newScale / oldScale;
+        state.transform.x = px - (px - state.transform.x) * ratio;
+        state.transform.y = py - (py - state.transform.y) * ratio;
+        state.transform.scale = newScale;
+        applyTransform(false);
+      }
+
+      // Detail Drawer
+      function openDrawer(id) {
+        const person = peopleMap.get(id);
+        if (!person) return;
+        const rel = RELATION_META[person.relation];
+        const parent = person.parentId ? peopleMap.get(person.parentId) : null;
+        const allKids = childrenMap.get(id) || [];
+        const kids = allKids.filter(k => k.relation !== 'unclaimed');
+        const unclaimedKids = allKids.filter(k => k.relation === 'unclaimed');
+        const totalDesc = getDescendants(id).size;
+        const path = getLineagePath(id);
+
+        const pathHtml = path.map((p, idx) => `
+          <button class="path-chip ${p.id === id ? 'current' : ''}" data-jump="${p.id}">${p.name}</button>
+          ${idx < path.length - 1 ? '<span class="path-arrow">←</span>' : ''}
+        `).join('');
+
+        const parentHtml = parent
+          ? `<button class="rel-link-card" data-jump="${parent.id}">
+              <div>
+                <div style="font-weight:700; font-size:0.86rem;">${parent.name}</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary);">نسل ${toPersianDigits(parent.generation)} • ${person.relation === 'unclaimed' ? 'والد اصلی؛ گردن نگرفته' : 'بالاسری مستقیم'}</div>
+              </div>
+              <span class="rel-badge ${person.relation}">${rel.short}</span>
+            </button>`
+          : `<div class="empty-hint">بدون بالاسری (بزرگ خاندان)</div>`;
+
+        const kidsHtml = kids.length
+          ? kids.map(k => {
+              const kr = RELATION_META[k.relation];
+              return `<button class="rel-link-card" data-jump="${k.id}">
+                <div>
+                  <div style="font-weight:700; font-size:0.86rem;">${k.name}</div>
+                  <div style="font-size:0.72rem; color:var(--text-secondary);">${k.note}</div>
+                </div>
+                <span class="rel-badge ${k.relation}">${kr.short}</span>
+              </button>`;
+            }).join('')
+          : `<div class="empty-hint">هنوز زیرشاخه‌ای ثبت نشده است</div>`;
+
+        drawerContent.innerHTML = `
+          <div class="drawer-head">
+            <div class="drawer-profile">
+              <div class="avatar drawer-avatar ${person.relation}">${getGenerationIcon(entryGeneration(person))}</div>
+              <div>
+                <h2 class="drawer-name">${person.name}</h2>
+                <div class="drawer-meta">
+                  <span class="gen-tag">${person.rankLabel}</span>
+                  <span class="rel-badge ${person.relation}">${rel.label}</span>
+                  ${person.studentId ? `<span class="student-id" title="شماره دانشجویی">${toPersianDigits(person.studentId)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <button class="icon-btn" id="closeDrawerBtn" aria-label="بستن جزئیات">✕</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val">${toPersianDigits(person.generation)}</div>
+              <div class="stat-lbl">نسل</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${toPersianDigits(kids.length)}</div>
+              <div class="stat-lbl">فرزند مستقیم</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${toPersianDigits(totalDesc)}</div>
+              <div class="stat-lbl">کل نوادگان</div>
+            </div>
+          </div>
+
+          <div class="drawer-section">
+            <div class="drawer-label">مسیر شاخه در شجره‌نامه</div>
+            <div class="lineage-path">${pathHtml}</div>
+          </div>
+
+          <div class="drawer-section">
+            <div class="drawer-label">والد / سرپرست دانشگاهی</div>
+            <div class="rel-list">${parentHtml}</div>
+          </div>
+
+          <div class="drawer-section">
+            <div class="drawer-label">
+              <span>فرزندان مستقیمِ عضو خاندان</span>
+              <span>${toPersianDigits(kids.length)} نفر</span>
+            </div>
+            <div class="rel-list">${kidsHtml}</div>
+          </div>
+
+          ${unclaimedKids.length ? `<div class="drawer-section"><div class="drawer-label">فرزند اصلی گردن گرفته نشده (خارج از شمار نوادگان)</div><div class="rel-list">${unclaimedKids.map(k => `<button class="rel-link-card" data-jump="${k.id}"><span>${k.name}</span><span class="rel-badge unclaimed">گردن گرفته نشده</span></button>`).join('')}</div></div>` : ''}
+          <div class="drawer-actions">
+            <button class="primary-btn" id="clearSelectionBtn">نمایش کامل همه شاخه‌ها</button>
+          </div>
+        `;
+
+        drawerContent.querySelectorAll('[data-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.jump;
+            // Ensure ancestors are expanded if jumping inside tree
+            getAncestors(targetId).forEach(aid => state.collapsed.delete(aid));
+            selectPerson(targetId, true);
+          });
+        });
+
+        drawerContent.querySelector('#closeDrawerBtn').addEventListener('click', closeDrawer);
+        drawerContent.querySelector('#clearSelectionBtn').addEventListener('click', () => {
+          state.selectedId = null;
+          closeDrawer();
+          renderAll();
+          fitToScreen(true);
+        });
+
+        drawer.classList.add('open');
+        drawerBackdrop.classList.add('open');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+      }
+
+      function selectPerson(id, shouldFocus = true) {
+        state.selectedId = id;
+        renderAll();
+        if (shouldFocus && state.view === 'tree') {
+          focusNodeOnCanvas(id);
+        }
+        openDrawer(id);
+      }
+
+      // Pointer & Touch Pan/Pinch Gesture Handling on Tree Viewport
+      let isDragging = false;
+      let dragMoved = false;
+      let startX = 0;
+      let startY = 0;
+      let originX = 0;
+      let originY = 0;
+      let lastPinchDist = 0;
+
+      // Mouse Events
+      treeViewport.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        dragMoved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        originX = state.transform.x;
+        originY = state.transform.y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 5) dragMoved = true;
+        state.transform.x = originX + dx;
+        state.transform.y = originY + dy;
+        applyTransform(false);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      treeViewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        zoomAt(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Touch Events (1-finger pan + 2-finger pinch zoom)
+      treeViewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          dragMoved = false;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          originX = state.transform.x;
+          originY = state.transform.y;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          dragMoved = true;
+          lastPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      treeViewport.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          const dx = e.touches[0].clientX - startX;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.hypot(dx, dy) > 6) dragMoved = true;
+          state.transform.x = originX + dx;
+          state.transform.y = originY + dy;
+          applyTransform(false);
+        } else if (e.touches.length === 2) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (lastPinchDist > 0) {
+            const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+            const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            zoomAt(dist / lastPinchDist, cx, cy);
+          }
+          lastPinchDist = dist;
+        }
+      }, { passive: true });
+
+      treeViewport.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) lastPinchDist = 0;
+        if (e.touches.length === 0) isDragging = false;
+      });
+
+      // Node clicks via delegation (ignores drags!)
+      nodesLayer.addEventListener('click', (e) => {
+        if (dragMoved) {
+          dragMoved = false;
+          return;
+        }
+        const collapseBtn = e.target.closest('[data-collapse]');
+        if (collapseBtn) {
+          e.stopPropagation();
+          const id = collapseBtn.dataset.collapse;
+          if (state.collapsed.has(id)) state.collapsed.delete(id);
+          else state.collapsed.add(id);
+          renderAll();
+          return;
+        }
+        const card = e.target.closest('.node-card');
+        if (card) {
+          selectPerson(card.dataset.id, false);
+        }
+      });
+
+      // Click empty canvas clears selection
+      treeViewport.addEventListener('click', (e) => {
+        if (dragMoved) {
+          dragMoved = false;
+          return;
+        }
+        if (!e.target.closest('.node-card') && !e.target.closest('.canvas-controls') && !e.target.closest('.legend-card')) {
+          if (state.selectedId) {
+            state.selectedId = null;
+            closeDrawer();
+            renderAll();
+          }
+        }
+      });
+
+      // UI Controls
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.view;
+          state.view = view;
+          document.querySelectorAll('[data-view]').forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', String(b === btn));
+          });
+          treeViewport.classList.toggle('hidden', view !== 'tree');
+          timelineView.classList.toggle('active', view === 'timeline');
+          if (view === 'tree') {
+            requestAnimationFrame(() => fitToScreen(false));
+          }
+        });
+      });
+
+      document.getElementById('orientBtn').addEventListener('click', () => {
+        state.orientation = state.orientation === 'vertical' ? 'horizontal' : 'vertical';
+        renderTree();
+        fitToScreen(true);
+      });
+
+      document.querySelectorAll('[data-filter]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.filter = pill.dataset.filter;
+          document.querySelectorAll('[data-filter]').forEach(p => p.classList.toggle('active', p === pill));
+          state.selectedId = null;
+          closeDrawer();
+          renderAll();
+        });
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        searchClear.classList.toggle('visible', state.search.length > 0);
+        state.selectedId = null;
+        renderAll();
+        if (state.search.trim() && state.view === 'tree') {
+          const match = PEOPLE.find(p => matchesFilterAndSearch(p) && state.positions.has(p.id));
+          if (match) focusNodeOnCanvas(match.id);
+        }
+      });
+
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        searchClear.classList.remove('visible');
+        renderAll();
+        fitToScreen(true);
+      });
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        const r = treeViewport.getBoundingClientRect();
+        zoomAt(1.22, r.left + r.width / 2, r.top + r.height / 2);
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        const r = treeViewport.getBoundingClientRect();
+        zoomAt(0.82, r.left + r.width / 2, r.top + r.height / 2);
+      });
+
+      document.getElementById('fitBtn').addEventListener('click', () => fitToScreen(true));
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state.selectedId = null;
+        state.collapsed.clear();
+        state.filter = 'all';
+        state.search = '';
+        searchInput.value = '';
+        searchClear.classList.remove('visible');
+        document.querySelectorAll('[data-filter]').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+        closeDrawer();
+        renderAll();
+        fitToScreen(true);
+      });
+
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          if (state.selectedId) {
+            state.selectedId = null;
+            renderAll();
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.view === 'tree') fitToScreen(false);
+      });
+
+      // Init
+      document.querySelector('.brand-sub span:last-child').textContent = `${toPersianDigits(PEOPLE.filter(p => p.relation !== 'unclaimed').length)} عضو خاندان`;
+      document.querySelector('[data-filter="all"]').textContent = `همه (${toPersianDigits(PEOPLE.length)})`;
+      renderAll();
+      requestAnimationFrame(() => fitToScreen(false));
+    })();
+  </script>
+</body>
+</html>
