@@ -1,4 +1,5 @@
 import { extractScreenshot, SCREENSHOT_SIZES, validClueTotals } from './screenshot-import.js';
+import { hasHiddenClues, solveHiddenClues } from './partial-solver.js';
 
 const puzzles = [
   [
@@ -178,7 +179,7 @@ function sameClues(actual, expected) {
 }
 
 function hasCluePattern(marks, clues) {
-  return sameClues(getRuns(marks), clues);
+  return clues !== null && sameClues(getRuns(marks), clues);
 }
 
 function unmarkedInCompletedLine(marks, clues) {
@@ -208,6 +209,7 @@ function inferBoard(cells, rows, columns) {
     branch = null;
     changed = false;
     for (const { clues, marks, location } of boardLines(inferred, rows, columns)) {
+      if (clues === null) continue;
       const placements = compatiblePlacements(marks, clues);
       if (!placements.length) return null;
       if (placements.length > 1 && (!branch || placements.length < branch.placements.length)) {
@@ -250,11 +252,13 @@ function createPuzzle(image) {
   return createCluePuzzle(rows, columns);
 }
 
-function createCluePuzzle(rows, columns) {
+function createCluePuzzle(rows, columns, marks) {
+  const start = marks ?? rows.map(() => columns.map(() => UNKNOWN));
   return {
     rows,
     columns,
-    cells: rows.map(() => columns.map(() => UNKNOWN)),
+    initial: start,
+    cells: start.map(line => [...line]),
     history: [],
     revealed: new Set(),
   };
@@ -267,12 +271,18 @@ function loadImportedClues() {
     const puzzles = JSON.parse(localStorage.getItem(IMPORT_KEY) || "[]");
     if (!Array.isArray(puzzles)) return [];
     return puzzles.flatMap(item => {
-      const { rows, columns } = item ?? {};
+      const { rows, columns, marks } = item ?? {};
       if (!Array.isArray(rows) || !Array.isArray(columns) || rows.length !== columns.length ||
-        !SCREENSHOT_SIZES.includes(rows.length) || ![...rows, ...columns].every(Array.isArray)) return [];
-      const encodeEmpty = vector => vector.length ? vector : [0];
+        !SCREENSHOT_SIZES.includes(rows.length) ||
+        ![...rows, ...columns].every(vector => vector === null || Array.isArray(vector))) return [];
+      const encodeEmpty = vector => vector?.length === 0 ? [0] : vector;
       const valid = validClueTotals(rows.map(encodeEmpty), columns.map(encodeEmpty));
-      return valid ? [valid] : [];
+      if (!valid) return [];
+      if (Array.isArray(marks) && marks.length === rows.length && marks.every(line =>
+        Array.isArray(line) && line.length === columns.length && line.every(mark => [0, 1, 2].includes(mark)))) {
+        valid.marks = marks;
+      }
+      return [valid];
     });
   } catch {
     return [];
@@ -287,7 +297,7 @@ const puzzleSelect = $("puzzle-select");
 const status = $("status");
 const gameMenu = $("game-menu");
 const importedClues = loadImportedClues();
-const states = [...puzzles.map(createPuzzle), ...importedClues.map(({ rows, columns }) => createCluePuzzle(rows, columns))];
+const states = [...puzzles.map(createPuzzle), ...importedClues.map(({ rows, columns, marks }) => createCluePuzzle(rows, columns, marks))];
 const cellLabels = ["نامشخص", "سیاه", "ضربدر"];
 const keyOf = (row, col) => row * state.columns.length + col;
 
@@ -314,11 +324,12 @@ function addClue(parent, clues, direction, index, major, extent) {
   clue.className = `clue ${direction}-clue`;
   const isColumn = direction === "column";
   clue.setAttribute("role", isColumn ? "columnheader" : "rowheader");
-  clue.dataset.label = `${isColumn ? "ستون" : "سطر"} ${fa(index + 1)}، سرنخ ${clues.length ? clues.map(fa).join("، ") : "خالی"}`;
+  if (clues === null) clue.classList.add('frozen');
+  clue.dataset.label = `${isColumn ? "ستون" : "سطر"} ${fa(index + 1)}، سرنخ ${clues === null ? "یخ‌زده" : clues.length ? clues.map(fa).join("، ") : "خالی"}`;
   if (major && index < extent - 1) clue.classList.add(isColumn ? "major-end" : "major-bottom");
-  for (const value of clues.length ? clues : [0]) {
+  for (const value of clues === null ? [null] : clues.length ? clues : [0]) {
     const numeral = document.createElement("span");
-    numeral.textContent = fa(value);
+    numeral.textContent = value === null ? "❄" : fa(value);
     clue.append(numeral);
   }
   parent.append(clue);
@@ -337,9 +348,9 @@ function makeBoard() {
   const width = state.columns.length;
   board.style.setProperty("--size", width);
   board.dataset.size = width;
-  board.style.setProperty("--clue-lines", Math.max(1, ...state.columns.map(vector => vector.length)));
+  board.style.setProperty("--clue-lines", Math.max(1, ...state.columns.map(vector => vector?.length ?? 1)));
   board.style.setProperty("--row-clue-units", Math.max(0, ...state.rows.map(vector =>
-    vector.reduce((units, value) => units + String(value).length + .52, -.52)
+    vector?.reduce((units, value) => units + String(value).length + .52, -.52) ?? 1
   )));
   const header = createBoardRow();
   const corner = document.createElement("div");
@@ -376,7 +387,7 @@ function makeBoard() {
 }
 
 function updateClue(header, marks, clues, closed) {
-  const completed = closed ? [] : completedClueIndices(marks, clues);
+  const completed = closed || clues === null ? [] : completedClueIndices(marks, clues);
   const suffix = closed ? "، بسته" : completed.length ? `، گروه‌های کامل ${completed.map(index => fa(index + 1)).join("، ")}` : "";
   header.classList.toggle("done", closed);
   header.setAttribute("aria-label", header.dataset.label + suffix);
@@ -411,7 +422,7 @@ function render() {
   $("progress-label").textContent = closedCount === total ? "آفرین! معما حل شد." : "سطرها و ستون‌های بسته";
   $("progress-count").textContent = `${fa(closedCount)} / ${fa(total)}`;
   $("undo").disabled = boardBusy || !state.history.length;
-  $("reset").disabled = boardBusy || !state.cells.some(line => line.some(value => value !== UNKNOWN));
+  $("reset").disabled = boardBusy || !state.cells.some((line, row) => line.some((value, col) => value !== state.initial[row][col]));
 }
 
 function recordMark(prior, row, col, value) {
@@ -528,6 +539,19 @@ async function runSolver() {
 
   setBoardBusy(true);
   try {
+    if (hasHiddenClues(rows, columns)) {
+      const partial = solveHiddenClues(state.cells, rows, columns, inferBoard);
+      if (!partial) {
+        status.textContent = partial === null ? "علامت‌ها با سرنخ‌های قابل‌دیدن سازگار نیستند." : "برای بررسی مطمئن، سرنخ‌های بیشتری لازم است.";
+        return;
+      }
+      const changes = remainingMarks(partial.cells);
+      status.textContent = "بررسی خانه‌های قطعی با سرنخ‌های قابل‌دیدن…";
+      await showChanges(changes);
+      status.textContent = changes.length ? fa(changes.length) + " خانهٔ قطعی علامت خورد. برای بررسی دوباره، تصویر تازهٔ بازی را وارد کن."
+        : "علامت قطعی تازه‌ای پیدا نشد. پس از بازشدن یخ، تصویر تازه را وارد کن.";
+      return;
+    }
     const solution = findSolution(inferBoard(state.cells, rows, columns), rows, columns);
     if (!solution) {
       status.textContent = "علامت‌های فعلی با هیچ جواب کاملی سازگار نیستند. با «واگرد» علامت‌های قبلی را اصلاح کن.";
@@ -689,15 +713,16 @@ $("screenshot-file").addEventListener("change", async event => {
   setBoardBusy(true);
   status.textContent = "در حال پیدا کردن جدول و خواندن سرنخ‌ها…";
   try {
-    const clues = await extractScreenshot(image, ({ rows, columns }) => {
-      const source = createCluePuzzle(rows, columns);
+    const clues = await extractScreenshot(image, ({ rows, columns, marks }) => {
+      const source = createCluePuzzle(rows, columns, marks);
+      if (hasHiddenClues(rows, columns)) return Boolean(solveHiddenClues(source.cells, rows, columns, inferBoard, false));
       return Boolean(findSolution(inferBoard(source.cells, rows, columns), rows, columns));
     });
     let index = importedClues.findIndex(saved => JSON.stringify(saved) === JSON.stringify(clues));
     if (index < 0) {
       index = importedClues.length;
       importedClues.push(clues);
-      states.push(createCluePuzzle(clues.rows, clues.columns));
+      states.push(createCluePuzzle(clues.rows, clues.columns, clues.marks));
       puzzleSelect.add(new Option(`تصویر ${fa(index + 1)}`, puzzles.length + index));
       try {
         localStorage.setItem(IMPORT_KEY, JSON.stringify(importedClues));
@@ -708,7 +733,9 @@ $("screenshot-file").addEventListener("change", async event => {
     puzzleSelect.value = puzzles.length + index;
     state = states[puzzleSelect.value];
     makeBoard();
-    status.textContent = `معمای ${fa(clues.rows.length)} × ${fa(clues.columns.length)} از تصویر آماده شد.`;
+    const hiddenCount = [...clues.rows, ...clues.columns].filter(clue => clue === null).length;
+    status.textContent = hiddenCount ? fa(hiddenCount) + " سرنخ یخ‌زده پیدا شد. علامت‌های فعلی جدول وارد شدند."
+      : "معمای " + fa(clues.rows.length) + " × " + fa(clues.columns.length) + " از تصویر آماده شد.";
   } catch (error) {
     status.textContent = error instanceof DOMException || !(error instanceof Error)
       ? "تصویر باز نشد. یک اسکرین‌شات JPG یا PNG انتخاب کن."
@@ -731,7 +758,7 @@ $("reset").addEventListener("click", () => {
 });
 $("reset-dialog").addEventListener("close", event => {
   if (event.target.returnValue !== "reset") return;
-  state = createCluePuzzle(state.rows, state.columns);
+  state = createCluePuzzle(state.rows, state.columns, state.initial);
   states[puzzleSelect.value] = state;
   status.textContent = "";
   render();

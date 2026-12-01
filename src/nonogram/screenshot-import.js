@@ -25,10 +25,13 @@ async function readImagePixels(file) {
 
 function grayscale({ width, height, data }) {
   const pixels = new Uint8Array(width * height);
+  const ice = new Uint8Array(pixels.length);
   for (let i = 0; i < pixels.length; i += 1) {
+    const [red, green, blue] = [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]];
+    ice[i] = Number(red > 75 && green - red >= 20 && blue - red >= 17 && blue <= green + 20);
     pixels[i] = (54 * data[i * 4] + 183 * data[i * 4 + 1] + 19 * data[i * 4 + 2]) >> 8;
   }
-  return { width, height, pixels };
+  return { width, height, pixels, ice };
 }
 
 function darkComponents(image, threshold, area = { x: 0, y: 0, width: image.width, height: image.height }) {
@@ -109,6 +112,7 @@ function findGrid(image) {
 
 function normalizeGrid(image, rect) {
   const pixels = new Uint8Array(NORMAL_SIDE * NORMAL_SIDE);
+  const ice = new Uint8Array(pixels.length);
   for (let y = 0; y < NORMAL_SIDE; y += 1) {
     const sy = rect.y + (y - GRID_ORIGIN) * (rect.height - 1) / GRID_SIDE;
     const top = Math.floor(sy);
@@ -119,10 +123,61 @@ function normalizeGrid(image, rect) {
       const dx = sx - left;
       const upper = atPixel(image, left, top) * (1 - dx) + atPixel(image, left + 1, top) * dx;
       const lower = atPixel(image, left, top + 1) * (1 - dx) + atPixel(image, left + 1, top + 1) * dx;
-      pixels[y * NORMAL_SIDE + x] = Math.round(upper * (1 - dy) + lower * dy);
+      const index = y * NORMAL_SIDE + x;
+      pixels[index] = Math.round(upper * (1 - dy) + lower * dy);
+      const cx = Math.round(sx);
+      const cy = Math.round(sy);
+      if (cx >= 0 && cx < image.width && cy >= 0 && cy < image.height) {
+        ice[index] = image.ice[cy * image.width + cx];
+      }
     }
   }
-  return { width: NORMAL_SIDE, height: NORMAL_SIDE, pixels };
+  return { width: NORMAL_SIDE, height: NORMAL_SIDE, pixels, ice };
+}
+
+function hasIce(image, left, top, right, bottom) {
+  let count = 0;
+  let total = 0;
+  for (let y = Math.ceil(top); y < bottom; y += 2) {
+    for (let x = Math.ceil(left); x < right; x += 2) {
+      count += image.ice[y * image.width + x];
+      total += 1;
+    }
+  }
+  return count / total >= .25;
+}
+
+function hiddenClues(image, size) {
+  const step = GRID_SIDE / size;
+  const test = vertical => Array.from({ length: size }, (_, index) => {
+    const start = GRID_ORIGIN + index * step + 3;
+    const end = start + step - 6;
+    return vertical
+      ? hasIce(image, start, GRID_ORIGIN - 114, end, GRID_ORIGIN - 7)
+      : hasIce(image, GRID_ORIGIN - 105, start, GRID_ORIGIN - 8, end);
+  });
+  return { rows: test(false), columns: test(true) };
+}
+
+export function readBoard(image, grid, size) {
+  const stepX = (grid.width - 1) / size;
+  const stepY = (grid.height - 1) / size;
+  return Array.from({ length: size }, (_, row) => Array.from({ length: size }, (_, col) => {
+    const x = grid.x + (col + .5) * stepX;
+    const y = grid.y + (row + .5) * stepY;
+    const valueAt = (dx, dy) => atPixel(image, Math.round(x + dx * stepX), Math.round(y + dy * stepY));
+    const offsets = [-.32, -.16, 0, .16, .32];
+    let dark = 0;
+    for (const dx of offsets) {
+      for (const dy of offsets) dark += Number(valueAt(dx, dy) < 125);
+    }
+    if (dark >= 19) return 1;
+
+    const diagonals = [[-.17, -.17], [.17, -.17], [0, 0], [-.17, .17], [.17, .17]];
+    const sides = [[-.25, 0], [.25, 0], [0, -.25], [0, .25]];
+    const diagonalInk = diagonals.filter(([dx, dy]) => valueAt(dx, dy) < 200).length;
+    return diagonalInk >= 4 && sides.every(([dx, dy]) => valueAt(dx, dy) >= 225) ? 2 : 0;
+  }));
 }
 
 function gridLineEvidence(image, position, vertical) {
@@ -278,15 +333,23 @@ function normalizeClue(vector, size) {
 }
 
 export function validClueTotals(rows, columns) {
-  const cleanRows = rows.map(vector => normalizeClue(vector, columns.length));
-  const cleanColumns = columns.map(vector => normalizeClue(vector, rows.length));
-  return cleanRows.every(Boolean) && cleanColumns.every(Boolean) && clueSum(cleanRows.flat()) === clueSum(cleanColumns.flat())
-    ? { rows: cleanRows, columns: cleanColumns }
-    : null;
+  const clean = (vectors, size) => vectors.map(vector =>
+    vector === null ? null : Array.isArray(vector) ? normalizeClue(vector, size) ?? undefined : undefined);
+  const cleanRows = clean(rows, columns.length);
+  const cleanColumns = clean(columns, rows.length);
+  if ([...cleanRows, ...cleanColumns].includes(undefined)) return null;
+  const total = axis => axis.reduce((sum, clue) => sum + (clue === null ? 0 : clueSum(clue)), 0);
+  const rowTotal = total(cleanRows);
+  const colTotal = total(cleanColumns);
+  const rowMissing = cleanRows.filter(clue => clue === null).length;
+  const colMissing = cleanColumns.filter(clue => clue === null).length;
+  return rowTotal <= colTotal + colMissing * rows.length && colTotal <= rowTotal + rowMissing * columns.length
+    ? { rows: cleanRows, columns: cleanColumns } : null;
 }
 
 function rememberClues(options, readings, penalty = 0) {
   for (const [index, { vector, score }] of readings.entries()) {
+    if (options[index].has('ice')) continue;
     const clue = normalizeClue(vector, options.length);
     if (!clue || score > .62) continue;
     const key = clue.join(",");
@@ -304,7 +367,7 @@ function rankAxis(options) {
     for (const [total, candidates] of buckets) {
       for (const { vectors, score } of candidates) {
         for (const option of choices.values()) {
-          const sum = total + clueSum(option.clue);
+          const sum = total + (option.clue === null ? 0 : clueSum(option.clue));
           if (!next.has(sum)) next.set(sum, []);
           next.get(sum).push({ vectors: [...vectors, option.clue], score: score + option.score });
         }
@@ -320,15 +383,26 @@ function rankAxis(options) {
 
 export async function extractScreenshot(file, isSolvable) {
   const image = await readImagePixels(file);
-  const normalized = normalizeGrid(image, findGrid(image));
+  const grid = findGrid(image);
+  const normalized = normalizeGrid(image, grid);
   const size = measureGridSize(normalized);
+  return extractClues(normalized, size, () => readBoard(image, grid, size), isSolvable);
+}
+
+async function extractClues(normalized, size, getMarks, isSolvable) {
+  const hidden = hiddenClues(normalized, size);
+  const rowHidden = hidden.rows.filter(Boolean).length;
+  const colHidden = hidden.columns.filter(Boolean).length;
+  const marks = rowHidden + colHidden ? getMarks() : undefined;
   if (!digitTemplates) {
     await document.fonts.load('400 23px "Vazirmatn Variable"', "0123456789");
     digitTemplates = buildDigitTemplates();
   }
 
-  const rowOptions = Array.from({ length: size }, () => new Map());
-  const colOptions = Array.from({ length: size }, () => new Map());
+  const options = flags => flags.map(frozen =>
+    frozen ? new Map([["ice", { clue: null, score: 0 }]]) : new Map());
+  const rowOptions = options(hidden.rows);
+  const colOptions = options(hidden.columns);
   const rowBand = { x: 33, y: GRID_ORIGIN + 3, width: 112, height: GRID_SIDE - 6 };
   const colBand = { x: GRID_ORIGIN + 2, y: 23, width: GRID_SIDE - 4, height: 123 };
   for (const threshold of [215, 210, 221, 204]) {
@@ -342,10 +416,15 @@ export async function extractScreenshot(file, isSolvable) {
 
   const candidates = [];
   const columns = rankAxis(colOptions);
-  for (const [total, rowCandidates] of rankAxis(rowOptions)) {
-    for (const row of rowCandidates) {
-      for (const column of columns.get(total) || []) {
-        candidates.push({ clues: { rows: row.vectors, columns: column.vectors }, score: row.score + column.score });
+  for (const [rowTotal, rowCandidates] of rankAxis(rowOptions)) {
+    for (const [colTotal, colCandidates] of columns) {
+      if (rowTotal > colTotal + colHidden * size || colTotal > rowTotal + rowHidden * size) continue;
+      for (const row of rowCandidates) {
+        for (const column of colCandidates) {
+          const clues = { rows: row.vectors, columns: column.vectors };
+          if (marks) clues.marks = marks;
+          candidates.push({ clues, score: row.score + column.score });
+        }
       }
     }
   }
@@ -353,5 +432,5 @@ export async function extractScreenshot(file, isSolvable) {
   for (const { clues } of candidates.slice(0, 64)) {
     if (isSolvable(clues)) return clues;
   }
-  throw new Error("سرنخ‌ها با اطمینان خوانده نشدند. تصویر اصلی و واضحی بفرست که هیچ عددی در آن پوشیده نباشد.");
+  throw new Error("سرنخ‌ها با اطمینان خوانده نشدند. تصویر واضحی بفرست که جدول و سرنخ‌های قابل‌دیدن در آن کامل باشند.");
 }

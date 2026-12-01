@@ -209,3 +209,4 @@ dialog form .primary { background: var(--blue); border-color: transparent; width
   #puzzle-size { display: none; }
   .board { --side-clues: 48px; }
 }
+.clue.frozen { background: #e4f7fa; border-color: #b4e2eb; color: #29768b; }
