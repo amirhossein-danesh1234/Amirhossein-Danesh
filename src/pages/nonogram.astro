@@ -1,0 +1,90 @@
+---
+import '../styles/peyda.css';
+import '@fontsource-variable/vazirmatn';
+import '../nonogram/style.css';
+---
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="نونوگرام فارسی؛ معمای تصویری با راهنمای هم‌پوشانی.">
+  <title>پیکسل‌چین · بازی نونوگرام</title>
+  <link rel="icon" href="/favicon.svg">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <h1>نونوگرام</h1>
+      </div>
+      <details class="game-menu" id="game-menu">
+        <summary aria-label="گزینه‌های بازی"><span aria-hidden="true">•••</span></summary>
+        <div class="menu-actions">
+          <button id="open-import" type="button">ورود معما از تصویر</button>
+          <button id="undo" type="button" disabled>واگرد</button>
+          <button id="reset" type="button" disabled>شروع دوباره</button>
+          <button id="open-guide" type="button">راهنمای بازی</button>
+        </div>
+      </details>
+      <input id="screenshot-file" type="file" accept="image/*" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="game-meta">
+      <div class="puzzle-picker">
+        <label for="puzzle-select" class="sr-only">انتخاب معما</label>
+        <select id="puzzle-select"></select>
+        <span id="puzzle-size"></span>
+      </div>
+      <div class="progress-info">
+        <span id="progress-label"></span>
+        <strong id="progress-count" dir="ltr"></strong>
+      </div>
+    </div>
+
+    <div class="board" id="board" role="grid" aria-label="جدول نونوگرام" dir="ltr"></div>
+
+    <div class="toolbar">
+      <div class="tools" role="group" aria-label="حالت علامت‌گذاری">
+        <button id="paint-mode" aria-label="سیاه‌کردن" title="سیاه‌کردن" aria-pressed="true" type="button"><span class="swatch ink" aria-hidden="true"></span></button>
+        <button id="cross-mode" aria-label="ضربدر" title="ضربدر" aria-pressed="false" type="button"><span class="swatch empty" aria-hidden="true">×</span></button>
+      </div>
+      <button id="apply-overlap" class="primary" type="button">اعمال الگوریتم</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">راهنمای بازی</h2>
+    <p>عددهای کنار سطر را از چپ به راست و عددهای بالای ستون را از بالا به پایین بخوان. هر عدد طول یک گروه سیاه است. بین گروه‌ها حداقل یک خانهٔ خالی بگذار.</p>
+    <p>با کلیک، لمس یا کلید فاصله حالت فعلی را روی خانه اعمال کن. کلیک راست یا کلید <kbd>X</kbd> ضربدر می‌گذارد. با کلیدهای جهت‌دار می‌توانی بین خانه‌ها حرکت کنی.</p>
+    <p>با کامل‌شدن هر گروه، عدد مربوط به آن کم‌رنگ می‌شود. وقتی همهٔ گروه‌های یک سطر یا ستون کامل شوند، خانه‌های باقی‌مانده ضربدر می‌خورند. «واگرد» در منوی گزینه‌ها، حرکت قبلی و علامت‌های خودکار آن را برمی‌گرداند.</p>
+    <p>برای ساخت معما از اسکرین‌شات ۵×۵، ۱۰×۱۰ یا ۱۵×۱۵، از منوی گزینه‌ها «ورود معما از تصویر» را انتخاب کن. جدول و تمام سرنخ‌ها باید در تصویر دیده شوند.</p>
+    <h3>الگوریتم هم‌پوشانی</h3>
+    <p>در یک سطر ۱۰ خانه‌ای با سرنخ <bdi dir="ltr">[۱، ۴، ۲]</bdi>، گروه‌ها با دو فاصله به ۹ خانه نیاز دارند. فقط یک خانه برای جابه‌جایی باقی می‌ماند. بعد از کم‌کردن این مقدار از هر گروه، طول‌های قطعی <bdi dir="ltr">[۰، ۳، ۱]</bdi> هستند.</p>
+    <div class="example" dir="ltr" aria-label="خانه‌های چهارم، پنجم، ششم و نهم قطعی هستند">
+      <i></i><i></i><i></i><i class="forced"></i><i class="forced"></i>
+      <i class="forced"></i><i></i><i></i><i class="forced"></i><i></i>
+    </div>
+    <p>خانه‌های قطعی از چپ، شمارهٔ ۴، ۵، ۶ و ۹ هستند. سپس، دو طرف گروه‌های کامل ضربدر می‌خورد. اگر کنار یک خانهٔ سیاه ضربدر یا لبهٔ جدول باشد و عدد مربوط به آن گروه مشخص باشد، الگوریتم گروه را کامل می‌کند و انتهای آزادش را ضربدر می‌زند. خانه‌هایی که هیچ گروهی نمی‌تواند آن‌ها را بپوشاند هم ضربدر می‌خورند.</p>
+    <p>حل‌کننده در مرحلهٔ آخر، چیدمان‌های ممکن هر سطر و ستون را با علامت‌های فعلی می‌سنجد. اگر هنوز خانه‌ای نامشخص بماند، حالت‌های باقی‌مانده را بررسی می‌کند و یک جواب سازگار با همهٔ سرنخ‌ها را روی جدول می‌گذارد.</p>
+    <form method="dialog"><button class="primary" type="submit">بستن</button></form>
+  </dialog>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">معما از اول شروع شود؟</h2>
+    <p>علامت‌های این معما پاک می‌شوند.</p>
+    <form method="dialog" class="dialog-actions">
+      <button value="cancel" autofocus>انصراف</button>
+      <button value="reset" class="primary">شروع دوباره</button>
+    </form>
+  </dialog>
+  <script>
+    import '../nonogram/game.js';
+  </script>
+</body>
+</html>
