@@ -180,6 +180,9 @@ h1, h2, h3, p { margin: 0; }
 .primary:hover:not(:disabled) { background: var(--blue-hover); }
 .status { margin-block-start: 10px; color: var(--muted); font-size: .875rem; text-align: center; line-height: 1.7; }
 .status:empty { display: none; }
+.android-download { margin-block-start: 14px; text-align: center; font-size: .875rem; }
+.android-download a { color: var(--blue); text-underline-offset: 3px; }
+.android-download a:hover { color: var(--blue-hover); }
 
 dialog { width: min(100% - 28px, 490px); padding: 22px; border: 1px solid var(--line); border-radius: 12px; color: inherit; box-shadow: 0 10px 60px #18243935; }
 dialog::backdrop { background: #14233980; }
