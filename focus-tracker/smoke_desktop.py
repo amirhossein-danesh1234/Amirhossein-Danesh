@@ -1,8 +1,10 @@
+import os
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
 from core import Store
@@ -19,11 +21,27 @@ with tempfile.TemporaryDirectory() as test_folder:
     app.processEvents()
     assert widget.isVisible()
     assert widget.tray.isVisible()
+    widget.showMinimized()
+    app.processEvents()
+    assert widget.isMinimized() and widget.isVisible()
+    widget.activate()
+    app.processEvents()
+    assert not widget.isMinimized() and widget.isVisible()
+    captures = os.environ.get("FOCUS_SMOKE_CAPTURES")
+    if captures:
+        Path(captures).mkdir(parents=True, exist_ok=True)
+        widget.grab().save(str(Path(captures) / "focus-window.png"))
     widget.quick(45)
     assert widget.display.text() == "00:45:00"
-    widget.toggle()
+    QTest.mouseClick(widget.primary, Qt.MouseButton.LeftButton)
+    app.processEvents()
     assert widget.tracker.row["status"] == "running"
-    widget.toggle()
+    assert widget.floating.isVisible() and widget.isMinimized()
+    assert widget.floating.width() < 325
+    assert widget.floating.windowFlags() & Qt.WindowType.WindowStaysOnTopHint
+    if captures:
+        widget.floating.grab().save(str(Path(captures) / "focus-floating.png"))
+    QTest.mouseClick(widget.floating.pause_button, Qt.MouseButton.LeftButton)
     assert widget.tracker.row["status"] == "paused"
     widget.toggle()
     assert widget.tracker.row["status"] == "running"
@@ -31,7 +49,13 @@ with tempfile.TemporaryDirectory() as test_folder:
         widget.reset()
     widget.mode.setCurrentIndex(widget.mode.findData("stopwatch"))
     widget.toggle()
-    assert not widget.countdown.isVisible()
+    assert not widget.countdown.isVisible() and widget.floating.isVisible()
+    QTest.qWait(1200)
+    QTest.mouseClick(widget.floating.stop_button, Qt.MouseButton.LeftButton)
+    app.processEvents()
+    assert not widget.floating.isVisible() and widget.isVisible() and not widget.isMinimized()
+    assert [row["mode"] for row in store.rows()] == ["stopwatch"]
+    widget.toggle()
     widget.tracker.interrupt()
     widget.refresh()
     assert widget.tracker.row["status"] == "review"

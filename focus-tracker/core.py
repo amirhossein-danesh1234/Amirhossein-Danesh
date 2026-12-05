@@ -8,6 +8,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from performance import migrate, restore_extra, snapshot_extra
+
 TEHRAN = ZoneInfo("Asia/Tehran")
 CATEGORIES = {
     "Study": ["Quantum Mechanics I", "MIT Quantum Physics I (8.04)", "MIT Quantum Physics II (8.05)",
@@ -71,6 +73,7 @@ def normalize_context(context):
 class Store:
     def __init__(self, path):
         self.path = Path(path)
+        existed = self.path.is_file() and self.path.stat().st_size > 0
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -79,6 +82,8 @@ class Store:
                 db.executemany("INSERT OR IGNORE INTO categories(name,area) VALUES (?,?)",
                                [(name, area) for area, names in CATEGORIES.items() for name in names])
                 db.execute("INSERT INTO settings VALUES ('seeded','true')")
+
+        migrate(self, existed)
 
     def connect(self):
         return Connection(self.path)
@@ -111,11 +116,16 @@ class Store:
             db.execute("INSERT OR REPLACE INTO settings VALUES (?,?)", (key, json.dumps(value)))
 
     @staticmethod
+    def legacy_payload(row):
+        return {**row, "context": {key: value for key, value in row["context"].items()
+                                   if key not in ("note", "energy")}} if row else None
+
+    @staticmethod
     def queue(db, row_id, row):
         revision = db.execute("UPDATE settings SET value=CAST(value AS INTEGER)+1 WHERE key='sequence' RETURNING value").fetchone()
         if revision is None:
             revision = db.execute("INSERT INTO settings VALUES ('sequence','1') RETURNING value").fetchone()
-        db.execute("INSERT OR REPLACE INTO outbox VALUES (?,?,?)", (row_id, int(revision[0]), json.dumps(row)))
+        db.execute("INSERT OR REPLACE INTO outbox VALUES (?,?,?)", (row_id, int(revision[0]), json.dumps(Store.legacy_payload(row))))
 
     def save(self, row, check_overlap=False, must_exist=False):
         with self.connect() as db:
@@ -188,7 +198,7 @@ class Store:
 
     def pending(self):
         with self.connect() as db:
-            return [{"id": a, "revision": b, "row": json.loads(c)} for a, b, c in
+            return [{"id": a, "revision": b, "row": self.legacy_payload(json.loads(c))} for a, b, c in
                     db.execute("SELECT * FROM outbox ORDER BY revision LIMIT 100")]
 
     def acknowledge(self, rows):
@@ -224,6 +234,11 @@ class Store:
                 raise ValueError("نسخهٔ پشتیبان معتبر نیست.")
             rows = source.execute("SELECT id,day,mode,status,actual,context,segments,planned FROM sessions WHERE status='done'").fetchall()
             categories = source.execute("SELECT name,area,enabled FROM categories").fetchall()
+            extra = snapshot_extra(source)
+            if extra is not None:
+                kept = {row["id"] for row in rows}
+                extra["checkins"] = [row for row in extra["checkins"] if row[4] is None or row[4] in kept]
+                extra["session_work"] = [row for row in extra["session_work"] if row[0] in kept]
             for item in rows:
                 self.unpack(item)
         with self.connect() as db:
@@ -233,11 +248,15 @@ class Store:
             restored = {row["id"] for row in rows}
             for old in db.execute("SELECT id FROM sessions").fetchall():
                 if old[0] not in restored:
+                    db.execute("DELETE FROM sessions WHERE id=?", (old[0],))
                     self.queue(db, old[0], None)
-            db.execute("DELETE FROM sessions")
             db.execute("DELETE FROM categories")
             db.executemany("INSERT INTO categories VALUES (?,?,?)", categories)
-            db.executemany("INSERT INTO sessions(id,day,mode,status,actual,context,segments,planned) VALUES (?,?,?,?,?,?,?,?)", rows)
+            db.executemany("""INSERT INTO sessions(id,day,mode,status,actual,context,segments,planned)
+                VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,mode=excluded.mode,
+                status=excluded.status,actual=excluded.actual,context=excluded.context,
+                segments=excluded.segments,planned=excluded.planned""", rows)
+            restore_extra(db, extra)
             for record in rows:
                 self.queue(db, record["id"], self.unpack(record))
 
@@ -246,6 +265,7 @@ class Connection(sqlite3.Connection):
     def __init__(self, path, **options):
         super().__init__(path, timeout=10, **options)
         self.row_factory = sqlite3.Row
+        self.execute("PRAGMA foreign_keys=ON")
 
     def __exit__(self, *exc):
         try:

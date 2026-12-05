@@ -11,7 +11,7 @@ from ctypes import wintypes
 from pathlib import Path
 from urllib.error import HTTPError
 
-from PySide6.QtCore import QDate, QLockFile, QObject, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QDate, QEvent, QLockFile, QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QFont, QIcon
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateEdit, QDialog, QFileDialog,
@@ -20,6 +20,9 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDateEdit, QD
 
 from core import AREAS, OUTCOMES, TYPES, Store, Tracker, day_at, normalize_context, total
 from local_web import start_local
+from native_forms import observation
+from native_view import FloatingTimer, build_window, stylesheet
+from performance import Performance, checked_backup
 from sync import ORIGIN, upload
 from windows import APP_NAME, read_key, set_startup, startup_enabled, write_key
 
@@ -30,22 +33,6 @@ LABELS = {
     "Deep Work": "کار عمیق", "Learning": "یادگیری", "Problem Solving": "حل مسئله",
     "Coding": "برنامه‌نویسی", "Management": "مدیریت", "Admin": "اداری",
     "Completed": "کامل", "Partial": "بخشی", "Not Completed": "انجام نشد",
-}
-WINDOW_STYLES = """
-QWidget {background: %(base)s; color: %(ink)s; font-family: Segoe UI; font-size: 13px;}
-QFrame, QLineEdit, QSpinBox, QComboBox, QDateEdit {background: %(surface)s;}
-QLineEdit, QSpinBox, QComboBox, QDateEdit {border:1px solid %(line)s; min-height:28px; border-radius:6px; padding:2px 6px;}
-QPushButton {background:%(surface)s; border:1px solid %(line)s; border-radius:7px; padding:6px 9px; min-height:17px;}
-QPushButton:hover {border-color:#308be3;}
-QPushButton:disabled {color:%(muted)s;}
-QPushButton#primary {background:#1768c0;color:white;border-color:#1768c0;font-weight:600;}
-QLabel#clock {font-size:40px;font-weight:650;}
-QLabel#caption {color:%(muted)s;}
-QLabel#title {font-size:19px;font-weight:650;}
-"""
-PALETTES = {
-    "light": dict(base="#f1f5fb", ink="#0e2947", surface="#ffffff", line="#d6e2ef", muted="#5b7189"),
-    "dark": dict(base="#111d2d", ink="#e8f4ff", surface="#1a2a3f", line="#38516b", muted="#9eb5cf"),
 }
 
 
@@ -117,7 +104,7 @@ class SyncWorker(QObject):
         self.stop_event = threading.Event()
         self.wake = threading.Event()
         self.last = "در انتظار همگام‌سازی"
-        if not read_key(folder):
+        if not read_key(folder) or not store.setting("session_sync", True):
             self.last = "همگام‌سازی تنظیم نشده"
         threading.Thread(target=self.run, daemon=True).start()
 
@@ -129,7 +116,7 @@ class SyncWorker(QObject):
     def run(self):
         while not self.stop_event.is_set():
             try:
-                key = read_key(self.folder)
+                key = read_key(self.folder) if self.store.setting("session_sync", True) else ""
                 if key:
                     completed = upload(self.store, key)
                     if completed:
@@ -151,95 +138,34 @@ class Window(QWidget):
         super().__init__()
         self.store, self.folder, self.local, self.token = store, folder, local, token
         self.tracker = Tracker(store)
+        self.performance = Performance(store)
+        self.focus_view = False
         self.test_mode = test_mode
         self.notified = False
         self.default = store.setting("context", {})
-        self.night = bool(store.setting("dark", False))
-        self.top = bool(store.setting("top", True))
+        self.night = bool(store.setting("dark", True))
+        self.top = bool(store.setting("top", False))
         self.cached_rows = []
         self.last_refresh = -100
         self.setWindowTitle(APP_NAME)
-        self.setMinimumWidth(365)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, self.top)
-        self.setStyleSheet(WINDOW_STYLES % PALETTES["dark" if self.night else "light"])
+        self.setStyleSheet(stylesheet(self.night))
         self.setWindowIcon(QIcon(str(ASSETS / "icon.png")))
-        self.layout = QVBoxLayout(self)
-        self.layout.setContentsMargins(15, 13, 15, 13)
-        self.layout.setSpacing(8)
-        header = QHBoxLayout()
-        logo = QLabel()
-        logo.setPixmap(self.windowIcon().pixmap(35, 35))
-        header.addWidget(logo)
-        title = QLabel(APP_NAME)
-        title.setObjectName("title")
-        header.addWidget(title)
-        header.addStretch()
-        header.addWidget(button("تنظیمات", self.settings))
-        self.layout.addLayout(header)
-
-        self.today = QLabel()
-        self.today.setObjectName("caption")
-        self.layout.addWidget(self.today)
-        mode_line = QHBoxLayout()
-        self.mode = QComboBox()
-        self.mode.addItem("تایمر", "timer")
-        self.mode.addItem("کرنومتر", "stopwatch")
-        self.mode.currentIndexChanged.connect(self.update_mode)
-        mode_line.addWidget(self.mode, 1)
-        mode_line.addWidget(button("ثبت دستی", self.manual))
-        mode_line.addWidget(button("داشبورد", self.dashboard))
-        self.layout.addLayout(mode_line)
-
-        self.countdown = QWidget()
-        countdown_line = QHBoxLayout(self.countdown)
-        countdown_line.setContentsMargins(0, 0, 0, 0)
-        self.hours = spin(24)
-        self.minutes = spin(59, 25)
-        self.hours.setSuffix(" ساعت")
-        self.minutes.setSuffix(" دقیقه")
-        self.hours.valueChanged.connect(self.update_mode)
-        self.minutes.valueChanged.connect(self.update_mode)
-        countdown_line.addWidget(self.hours)
-        countdown_line.addWidget(self.minutes)
-        for value in (25, 45, 60, 90):
-            countdown_line.addWidget(button(str(value), lambda checked=False, amount=value: self.quick(amount)))
-        self.layout.addWidget(self.countdown)
-
-        self.display = QLabel()
-        self.display.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.display.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-        self.display.setObjectName("clock")
-        self.layout.addWidget(self.display)
-        self.state = QLabel()
-        self.state.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.state.setObjectName("caption")
-        self.layout.addWidget(self.state)
-
-        controls = QHBoxLayout()
-        self.primary = button("شروع", self.toggle, primary=True)
-        self.stop_button = button("پایان", self.finish)
-        self.reset_button = button("بازنشانی", self.reset)
-        controls.addWidget(self.primary, 2)
-        controls.addWidget(self.stop_button)
-        controls.addWidget(self.reset_button)
-        self.layout.addLayout(controls)
-
-        footer = QHBoxLayout()
-        self.context_button = button("جزئیات فعالیت", self.context)
-        footer.addWidget(self.context_button)
-        footer.addStretch()
-        self.sync_status = QLabel()
-        self.sync_status.setObjectName("caption")
-        footer.addWidget(self.sync_status)
-        self.layout.addLayout(footer)
+        build_window(self, spin)
+        self.floating = FloatingTimer(self)
+        self.floating.setStyleSheet(self.styleSheet())
 
         self.tray = QSystemTrayIcon(self.windowIcon(), self)
         self.tray.setToolTip(APP_NAME)
         menu = QMenu(self)
         menu.addAction("نمایش Focus Tracker", self.activate)
         menu.addAction("داشبورد", self.dashboard)
+        menu.addAction("ثبت وضعیت روز", self.daily_checkin)
+        menu.addAction("ثبت رویداد", self.context_event)
+        menu.addAction("مرکز داده و خروجی", self.performance_center)
         menu.addAction("خروج از برنامه", self.exit_app)
+        menu.setStyleSheet(self.styleSheet())
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(lambda reason: self.activate() if reason in (
             QSystemTrayIcon.ActivationReason.Trigger, QSystemTrayIcon.ActivationReason.DoubleClick) else None)
@@ -280,13 +206,20 @@ class Window(QWidget):
 
     def changeEvent(self, event):
         super().changeEvent(event)
-        if self.isMinimized() and hasattr(self, "tray") and self.tray.isSystemTrayAvailable():
-            QTimer.singleShot(0, self.hide)
+        if event.type() == QEvent.Type.WindowStateChange and hasattr(self, "floating") and self.tracker.row:
+            self.focus_view = self.isMinimized()
+            if self.focus_view:
+                self.floating.reveal()
+            else:
+                self.floating.hide()
 
     def closeEvent(self, event):
         self.save_position()
         if self.tray.isSystemTrayAvailable():
             self.hide()
+            if self.tracker.row:
+                self.focus_view = True
+                self.floating.reveal()
             event.ignore()
         else:
             self.exit_app()
@@ -297,6 +230,8 @@ class Window(QWidget):
         self.store.set("position", [point.x(), point.y()])
 
     def activate(self):
+        self.focus_view = False
+        self.floating.hide()
         self.showNormal()
         self.raise_()
         self.activateWindow()
@@ -308,6 +243,7 @@ class Window(QWidget):
             self.worker.stop_event.set()
             self.worker.wake.set()
         ctypes.windll.wtsapi32.WTSUnRegisterSessionNotification(wintypes.HWND(self.win_handle))
+        self.floating.hide()
         self.tray.hide()
         QApplication.quit()
 
@@ -323,6 +259,10 @@ class Window(QWidget):
         if not hasattr(self, "display"):
             return
         self.countdown.setVisible(self.mode.currentData() == "timer")
+        for index, item in enumerate(self.mode_buttons):
+            item.setChecked(index == self.mode.currentIndex())
+        for value, item in self.preset_buttons:
+            item.setChecked(value * 60 == self.planned())
         self.refresh()
 
     def refresh(self):
@@ -345,10 +285,12 @@ class Window(QWidget):
             self.display.setText(fmt(actual))
         self.state.setText({"running": "در حال تمرکز", "paused": "در وقفه", "review": "جلسه متوقف شده و آمادهٔ بررسی است"}.get(
             row["status"] if row else "", (self.default.get("project") or "آمادهٔ شروع")))
-        self.primary.setText("مکث" if running else "ادامه" if row else "شروع")
-        self.stop_button.setEnabled(bool(row))
-        self.reset_button.setEnabled(bool(row))
-        self.mode.setEnabled(not row)
+        self.primary.setText("مکث" if running else "ادامه" if row else "شروع تمرکز")
+        self.stop_button.setVisible(bool(row))
+        self.reset_button.setVisible(bool(row))
+        for item in self.mode_buttons:
+            item.setEnabled(not row)
+        self.floating.update_state(self.display.text(), running, self.state.text())
         self.countdown.setEnabled(not row)
         day = day_at()
         now = time.monotonic()
@@ -357,7 +299,8 @@ class Window(QWidget):
             self.last_refresh = now
         today_actual = total(self.cached_rows + ([row] if row else []), day, day)
         goal = self.store.setting("goal", 0)
-        self.today.setText("تمرکز امروز    " + fmt(today_actual) + (f"   /   هدف {goal} دقیقه" if goal else ""))
+        self.today.setText(fmt(today_actual))
+        self.today.setToolTip(f"هدف روزانه: {goal} دقیقه" if goal else "")
 
     def toggle(self):
         row = self.tracker.row
@@ -365,7 +308,16 @@ class Window(QWidget):
             if not row:
                 self.notified = False
                 mode = self.mode.currentData()
+                pre = observation(self, "pre", "وضعیت پیش از جلسه") if self.store.setting("ask_pre", False) else None
                 self.tracker.start(mode, self.planned() if mode == "timer" else None, self.default)
+                if pre:
+                    try:
+                        self.performance.save("pre", {**pre, "session_id": self.tracker.row["id"]})
+                    except (ValueError, TypeError, sqlite3.Error) as exc:
+                        self.error(exc)
+                self.focus_view = True
+                self.showMinimized()
+                self.floating.reveal()
             elif row["status"] == "running":
                 self.tracker.pause()
             else:
@@ -377,12 +329,17 @@ class Window(QWidget):
         self.refresh()
 
     def confirm(self, message):
-        return QMessageBox.question(self, APP_NAME, message) == QMessageBox.StandardButton.Yes
+        return QMessageBox.question(self.floating if self.focus_view else self, APP_NAME, message) == QMessageBox.StandardButton.Yes
 
     def finish(self):
         if self.tracker.row and self.tracker.row["status"] == "review" and not self.confirm("فقط زمان مطمئن ثبت‌شده ذخیره شود؟"):
             return
+        completed = self.tracker.row
         self.tracker.stop()
+        if self.focus_view:
+            self.activate()
+        if completed and completed["status"] == "done" and self.store.setting("ask_post", True) and not self.test_mode:
+            self.checkin("post", "وضعیت پس از جلسه", {"session_id": completed["id"]})
         self.last_refresh = -100
         if self.worker:
             self.worker.wake.set()
@@ -391,11 +348,13 @@ class Window(QWidget):
     def reset(self):
         if self.confirm("جلسهٔ جاری بدون ذخیره پاک شود؟"):
             self.tracker.reset()
+            if self.focus_view:
+                self.activate()
             self.notified = False
             self.refresh()
 
     def error(self, exc):
-        QMessageBox.warning(self, APP_NAME, str(exc))
+        QMessageBox.warning(self.floating if self.focus_view else self, APP_NAME, str(exc))
 
     def context(self):
         dialog = QDialog(self)
@@ -448,6 +407,26 @@ class Window(QWidget):
         layout.addRow(button("ثبت جلسه", save, primary=True))
         dialog.exec()
 
+    def checkin(self, kind, title, fixed=None):
+        def save(body):
+            self.performance.save(kind, {**body, **(fixed or {})})
+        observation(self, kind, title, on_save=save)
+
+    def daily_checkin(self):
+        day = day_at()
+        previous = next((row for row in self.performance.snapshot()["checkins"]
+                         if row["kind"] == "daily" and row["day"] == day), {})
+        observation(self, "daily", "وضعیت امروز", previous,
+                    on_save=lambda body: self.performance.save("daily", {**body, "day": day}))
+
+    def context_event(self):
+        categories = self.performance.snapshot()["event_categories"]
+        observation(self, "event", "ثبت رویداد", categories=categories,
+                    on_save=lambda body: self.performance.save("event", body))
+
+    def performance_center(self):
+        QDesktopServices.openUrl(QUrl(f"http://127.0.0.1:{self.local.server_port}/focus/center.html#key={self.token}"))
+
     def dashboard(self):
         QDesktopServices.openUrl(QUrl(f"http://127.0.0.1:{self.local.server_port}/focus/#key={self.token}"))
 
@@ -455,12 +434,15 @@ class Window(QWidget):
         dialog = QDialog(self)
         dialog.setWindowTitle("تنظیمات Focus Tracker")
         layout = QFormLayout(dialog)
-        night, top, boot, sound, notify = [QCheckBox() for _ in range(5)]
+        night, top, boot, sound, notify, sync, ask_pre, ask_post = [QCheckBox() for _ in range(8)]
         for label, item, value in [
             ("ظاهر تیره", night, self.night), ("همیشه روی پنجره‌ها", top, self.top),
             ("اجرا هنگام ورود به ویندوز", boot, startup_enabled()),
             ("صدای پایان تایمر", sound, self.store.setting("sound", True)),
             ("اعلان پایان تایمر", notify, self.store.setting("notify", True)),
+            ("همگام‌سازی تاریخچهٔ تمرکز", sync, self.store.setting("session_sync", True)),
+            ("پرسش اختیاری قبل از شروع", ask_pre, self.store.setting("ask_pre", False)),
+            ("پرسش اختیاری پس از پایان", ask_post, self.store.setting("ask_post", True)),
         ]:
             item.setChecked(value)
             layout.addRow(label, item)
@@ -477,13 +459,17 @@ class Window(QWidget):
             path, _ = QFileDialog.getSaveFileName(dialog, "نسخهٔ پشتیبان", "focus-backup.sqlite", "SQLite (*.sqlite)")
             if path:
                 try:
-                    self.store.backup(path)
+                    checked_backup(self.store, path)
+                    QMessageBox.information(dialog, APP_NAME, "نسخهٔ پشتیبان ذخیره و تأیید شد.")
                 except (OSError, ValueError, sqlite3.Error) as exc:
                     self.error(exc)
         def restore():
             path, _ = QFileDialog.getOpenFileName(dialog, "بازیابی تاریخچه", "", "SQLite (*.sqlite)")
             if path and self.confirm("تاریخچهٔ فعلی با نسخهٔ پشتیبان جایگزین و روی وب هم همگام شود؟"):
                 try:
+                    folder = self.folder / "backups"
+                    folder.mkdir(exist_ok=True)
+                    checked_backup(self.store, folder / f"focus-before-restore-{time.time_ns()}.sqlite")
                     self.store.restore(path)
                     self.last_refresh = -100
                     if self.worker:
@@ -506,17 +492,21 @@ class Window(QWidget):
                 if not self.test_mode:
                     set_startup(boot.isChecked())
                     write_key(self.folder, secret)
+                for key, value in {"dark": night.isChecked(), "top": top.isChecked(), "sound": sound.isChecked(),
+                                   "notify": notify.isChecked(), "goal": goal.value(),
+                                   "session_sync": sync.isChecked(), "ask_pre": ask_pre.isChecked(),
+                                   "ask_post": ask_post.isChecked()}.items():
+                    self.store.set(key, value)
                 if self.worker:
                     self.worker.wake.set()
-                for key, value in {"dark": night.isChecked(), "top": top.isChecked(), "sound": sound.isChecked(),
-                                   "notify": notify.isChecked(), "goal": goal.value()}.items():
-                    self.store.set(key, value)
             except OSError as exc:
                 self.error(exc)
                 return
             dialog.accept()
             self.night, self.top = night.isChecked(), top.isChecked()
-            self.setStyleSheet(WINDOW_STYLES % PALETTES["dark" if self.night else "light"])
+            self.setStyleSheet(stylesheet(self.night))
+            self.floating.setStyleSheet(self.styleSheet())
+            self.tray.contextMenu().setStyleSheet(self.styleSheet())
             if bool(self.windowFlags() & Qt.WindowType.WindowStaysOnTopHint) != self.top:
                 self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, self.top)
                 self.win_handle = int(self.winId())

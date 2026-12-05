@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Focus Tracker · مرکز داده</title>
+  <link rel="icon" href="/focus/icon.png">
+  <link rel="stylesheet" href="/focus/center.css">
+  <script type="module" src="/focus/center.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><img width="34" height="34" src="/focus/icon.png" alt=""><div><strong dir="ltr">Focus Tracker</strong><small>فضای کار محلی</small></div></div>
+    <a class="quiet" href="/focus/" id="dashboard">داشبورد تمرکز <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <div class="title"><h1>مرکز عملکرد و داده</h1><p>ثبت وضعیت، مرور عملکرد و آماده‌سازی گزارش برای مدیر برنامه</p></div>
+    <nav id="view-nav" aria-label="بخش‌ها">
+      <button data-view="overview" aria-current="page">تحلیل و خط زمانی</button>
+      <button data-view="log">وضعیت و رویدادها</button>
+      <button data-view="work">پروژه‌ها و وظایف</button>
+      <button data-view="agents">اجراهای Codex</button>
+      <button data-view="exports">مرکز خروجی</button>
+    </nav>
+    <p id="status" role="status" hidden></p>
+    <section id="overview" class="view">
+      <div class="panel range">
+        <label>از تاریخ<input id="first" type="date" dir="ltr"></label><label>تا تاریخ<input id="last" type="date" dir="ltr"></label>
+        <button id="analyze" class="primary">نمایش بازه</button>
+      </div>
+      <section id="metrics" class="metrics" aria-label="شاخص‌های عملکرد"></section>
+      <section class="panel">
+        <div class="section-title"><h2>خط زمانی</h2><label>نما<select id="timeline-days"><option value="7">هفت‌روزه</option><option value="1">روزانه</option></select></label></div>
+        <div class="legend"><span>تمرکز و استراحت</span><span>برنامه و کار واقعی</span><span>رویداد و وضعیت</span><span>اجرای Codex</span></div>
+        <div id="timeline"></div><p id="timeline-empty" hidden>در این بازه ثبت دارای ساعت دقیق وجود ندارد.</p>
+      </section>
+      <section class="panel">
+        <div class="section-title"><h2>الگوهای ثبت‌شده</h2><span id="coverage"></span></div>
+        <div id="patterns" class="patterns"></div>
+      </section>
+    </section>
+    <section id="log" class="view panel" hidden>
+      <div class="section-title"><h2>وضعیت و رویدادها</h2><div class="actions">
+        <button class="primary" data-form="daily">وضعیت روزانه</button><button data-form="pre">پیش از جلسه</button><button data-form="post">پس از جلسه</button>
+        <button data-form="event">ثبت رویداد</button><button data-form="event_category">دستهٔ سفارشی</button>
+      </div></div>
+      <div id="observations" class="records"></div>
+    </section>
+    <section id="work" class="view panel" hidden>
+      <div class="section-title"><h2>پروژه‌ها و وظایف</h2><div class="actions"><button class="primary" data-form="work">افزودن کار</button><button data-form="link">اتصال جلسه به کار</button></div></div>
+      <div id="work-items" class="records"></div>
+    </section>
+    <section id="agents" class="view panel" hidden>
+      <div class="section-title"><div><h2>اجراهای Codex</h2><p>ثبت دستی مأموریت و زمان بازبینی انسانی</p></div><button class="primary" data-form="agent">ثبت اجرا</button></div>
+      <div id="agent-runs" class="records"></div>
+    </section>
+    <section id="exports" class="view" hidden>
+      <div class="panel">
+        <div class="section-title"><div><h2>مرکز خروجی</h2><p>خروجی خام و گزارش خلاصه را جداگانه دریافت کنید.</p></div></div>
+        <div class="export-fields">
+          <label>بازه<select id="scope"><option value="custom">بازهٔ انتخابی</option><option value="all">همهٔ داده‌ها</option><option value="daily">گزارش روزانه</option><option value="weekly">گزارش هفتگی</option><option value="monthly">گزارش ماهانه</option></select></label>
+          <label id="export-first-label">از تاریخ<input id="export-first" type="date" dir="ltr"></label>
+          <label id="export-last-label">تا تاریخ<input id="export-last" type="date" dir="ltr"></label>
+          <label>قالب<select id="export-format"><option value="csv">CSV دسته‌ها (ZIP)</option><option value="json">JSON کامل</option><option value="markdown">Markdown گزارش</option></select></label>
+        </div>
+        <label class="checkbox"><input id="private" type="checkbox" checked>خروجی بدون داده‌های شخصی و حساس</label>
+        <p class="muted">در این حالت وضعیت‌های فردی، رویدادها، توضیح‌ها، عنوان‌های آزاد، نام افراد و شناسه‌های خارجی حذف می‌شوند.</p>
+        <fieldset id="csv-tables"><legend>دسته‌های CSV</legend><div class="checks" id="csv-options"></div></fieldset>
+        <div class="actions export-buttons">
+          <button class="primary" id="download">دانلود خروجی</button><button id="copy-daily">کپی گزارش روزانه</button><button id="copy-weekly">کپی گزارش هفتگی</button>
+        </div>
+      </div>
+      <section class="panel backup">
+        <div><h2>پشتیبان کامل SQLite</h2><p>شامل همهٔ داده‌های ذخیره‌شده روی این دستگاه است.</p></div><button id="backup">دانلود پشتیبان</button>
+      </section>
+    </section>
+  </main>
+  <dialog id="editor">
+    <form id="record-form">
+      <div class="section-title"><h2 id="editor-title"></h2><button class="icon" type="button" id="close" aria-label="بستن">×</button></div>
+      <div id="editor-fields" class="editor-fields"></div>
+      <p class="error" id="editor-error" role="alert"></p>
+      <div class="actions editor-actions"><button class="primary">ذخیره</button><button type="button" id="remove" class="danger" hidden>حذف رکورد</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
