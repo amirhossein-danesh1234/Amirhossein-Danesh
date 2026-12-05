@@ -233,6 +233,11 @@ class Window(QWidget):
         self.focus_view = False
         self.floating.hide()
         self.showNormal()
+        handle = wintypes.HWND(int(self.winId()))
+        # Windows can apply a launcher's hidden start mode to Qt's first show.
+        # Explicitly restore the HWND when opening it from the tray or a second launch.
+        if not ctypes.windll.user32.IsWindowVisible(handle):
+            ctypes.windll.user32.ShowWindow(handle, 9)
         self.raise_()
         self.activateWindow()
 
