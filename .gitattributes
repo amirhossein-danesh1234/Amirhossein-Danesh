@@ -4,3 +4,5 @@ ops/music/*.service text eol=lf
 ops/music/*.conf text eol=lf
 ops/esferizname.nginx.conf text eol=lf
 public/esferizname/index.html text eol=lf
+ops/focus/*.service text eol=lf
+ops/focus/*.conf text eol=lf

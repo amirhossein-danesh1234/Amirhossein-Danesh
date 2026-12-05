@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Focus Tracker | دفتر تمرکز</title>
+  <link rel="icon" href="/focus/icon.png">
+  <link rel="stylesheet" href="/focus/dashboard.css">
+  <script type="module" src="/focus/dashboard.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="/focus/icon.png" width="42" height="42" alt=""><div><strong dir="ltr">Focus Tracker</strong><small>دفتر تمرکز</small></div></div>
+    <div class="top-actions" id="actions" hidden><span id="source"></span><button id="refresh" type="button">به‌روزرسانی</button><button id="logout" type="button">خروج</button></div>
+  </header>
+  <main>
+    <section class="unlock panel" id="unlock" hidden>
+      <img src="/focus/icon.png" width="72" height="72" alt="">
+      <h1>داشبورد خصوصی تمرکز</h1>
+      <p>کلید دسترسی را از تنظیمات برنامهٔ ویندوز بردارید.</p>
+      <form id="login"><label>کلید دسترسی<input name="key" type="password" dir="ltr" autocomplete="off" required></label><button class="primary">باز کردن داشبورد</button></form>
+    </section>
+    <p id="status" role="status" hidden></p>
+    <div id="dashboard" hidden>
+      <div class="heading"><div><p class="eyebrow">زمان محلی تهران</p><h1>مرور تمرکز</h1></div><div class="top-actions" id="local-actions" hidden><button id="categories" type="button">دسته‌ها</button><button class="primary" id="new" type="button">ثبت دستی</button></div></div>
+      <section class="filters panel" aria-label="فیلترهای گزارش">
+        <div class="presets"><button data-range="1">امروز</button><button data-range="7">هفته</button><button data-range="30">ماه</button></div>
+        <label>از تاریخ<input id="first" type="date" dir="ltr"></label>
+        <label>تا تاریخ<input id="last" type="date" dir="ltr"></label>
+        <label>پروژه یا درس<select id="project"><option value="">همه</option></select></label>
+        <label>نوع فعالیت<select id="activity"><option value="">همه</option></select></label>
+        <label>کیفیت<select id="quality"><option value="">همه</option></select></label>
+        <label>جست‌وجو<input id="search" type="search" placeholder="موضوع یا یادداشت"></label>
+      </section>
+      <section class="stats" id="stats" aria-label="شاخص‌ها"></section>
+      <div class="chart-grid">
+        <section class="panel span"><div class="section-title"><h2>زمان تمرکز روزانه</h2><span>میله‌ها: مدت روزانه · خط: میانگین متحرک ۷ روزه</span></div><canvas id="trend" role="img" aria-label="نمودار زمان تمرکز روزانه"></canvas><p class="empty" id="trend-empty" hidden>در این بازه جلسه‌ای ثبت نشده است.</p></section>
+        <section class="panel span"><div class="section-title"><h2>خط زمانی</h2><label>نمای خط زمانی<select id="timeline-period"><option value="7">هفتهٔ منتهی به تاریخ پایان</option><option value="1">روز پایان بازه</option></select></label></div><div id="timeline"></div><p class="empty" id="timeline-empty" hidden>جلسهٔ زمان‌دار برای نمایش وجود ندارد.</p></section>
+        <section class="panel"><div class="section-title"><h2>نقشهٔ ساعات تمرکز</h2><span>روز هفته × ساعت تهران</span></div><div id="heat" class="heat"></div></section>
+        <section class="panel"><div class="section-title"><h2>موضوع تمرکز</h2></div><div id="areas"></div><div id="projects"></div></section>
+        <section class="panel"><div class="section-title"><h2>مدت جلسات</h2></div><div id="distribution"></div></section>
+        <section class="panel"><div class="section-title"><h2>تمرکز در طول روز</h2><span>جلسات دارای ساعت واقعی</span></div><div id="intelligence"></div><div id="quality-hours"></div></section>
+      </div>
+      <section class="panel history">
+        <div class="section-title"><h2>تاریخچهٔ جلسات</h2><span id="record-count"></span></div>
+        <div class="table-wrap"><table><thead><tr><th>تاریخ و شروع</th><th>درس یا پروژه</th><th>نوع ثبت</th><th>تمرکز</th><th>برنامه</th><th>کیفیت</th><th>جزئیات</th></tr></thead><tbody id="history"></tbody></table></div>
+        <p class="empty" id="history-empty" hidden>جلسه‌ای با این فیلترها پیدا نشد.</p>
+      </section>
+      <section class="panel exports"><h2>گزارش جیبوتیل</h2><div class="top-actions">
+        <button id="copy-daily" type="button">کپی گزارش روزانه</button><button id="copy-weekly" type="button">کپی گزارش هفتگی</button>
+        <label>فایل خروجی<select id="format"><option value="raw">CSV جلسات</option><option value="daily">CSV روزانه</option><option value="weekly">CSV هفتگی</option><option value="json">JSON</option><option value="md">Markdown</option></select></label>
+        <button id="export" type="button">دانلود</button>
+      </div></section>
+    </div>
+  </main>
+  <dialog id="session-dialog">
+    <form id="session-form">
+      <div class="section-title"><h2 id="session-title">جزئیات جلسه</h2><button type="button" class="close" aria-label="بستن">×</button></div>
+      <p id="session-description"></p>
+      <div class="form-grid" id="manual-fields">
+        <label>تاریخ<input name="day" type="date"></label><label>مدت (دقیقه)<input name="minutes" type="number" min="0.02" max="1440" step="any"></label>
+        <label>ساعت شروع<input name="start" type="time"></label><label>ساعت پایان<input name="end" type="time"></label>
+      </div>
+      <div class="form-grid" id="context-fields">
+        <label>حوزه<select name="area"></select></label><label>پروژه یا درس<input name="project" list="project-options"><datalist id="project-options"></datalist></label>
+        <label>موضوع<input name="task" maxlength="160"></label><label>نوع فعالیت<select name="activity"></select></label>
+        <label>کیفیت<select name="quality"></select></label><label>انرژی<select name="energy"></select></label>
+        <label>نتیجه<select name="outcome"></select></label><label>یادداشت<input name="note" maxlength="1000"></label>
+      </div>
+      <p id="session-error" class="form-error" role="alert"></p>
+      <div class="top-actions" id="edit-actions"><button class="primary">ذخیره</button><button type="button" class="danger" id="delete">حذف جلسه</button></div>
+    </form>
+  </dialog>
+  <dialog id="category-dialog">
+    <form id="category-form">
+      <div class="section-title"><h2>دسته‌ها</h2><button type="button" class="close" aria-label="بستن">×</button></div>
+      <label>دستهٔ موجود<select name="previous"></select></label>
+      <div class="form-grid"><label>نام<input name="name" required maxlength="160"></label><label>حوزه<select name="area"></select></label></div>
+      <label class="checkbox"><input type="checkbox" name="enabled" checked>فعال</label>
+      <p id="category-error" class="form-error" role="alert"></p><button class="primary">ذخیره</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -21,7 +21,7 @@ Assert-Exit 'Build'
 Set-Content -LiteralPath (Join-Path $root 'dist/REVISION') -Value $revision -Encoding ascii
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $archive = Join-Path $env:TEMP "amirhossein-danesh-$stamp.tar.gz"
-tar -czf $archive -C $root dist ops/music ops/esferizname.nginx.conf
+tar -czf $archive -C $root dist ops/music ops/esferizname.nginx.conf ops/focus focus-tracker/server.py
 Assert-Exit 'Archive'
 scp $archive "${SshAlias}:/tmp/"
 Assert-Exit 'Upload'

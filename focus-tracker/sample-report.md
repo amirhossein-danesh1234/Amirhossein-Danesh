@@ -1,0 +1,21 @@
+# Focus Tracker · Program Manager Report
+
+- **Date**: 2025-11-03 – 2025-11-04
+- **Timezone**: Asia/Tehran
+- **Study Actual (min)**: 30
+- **Personal Work Actual (min)**: 22.5
+- **Total Actual (min)**: 50
+- **Planned Focus (min)**: 25
+- **Deep Work Actual (min)**: 30
+- **Project Breakdown**: Focus Tracker (22.5 min)
+- **Course Breakdown**: Quantum Mechanics I (30 min)
+- **Session Count**: 3
+- **Average Session Duration (min)**: 17.5
+- **Pause Duration (min)**: 5
+- **Average Focus Quality**: 3.00
+- **Plan Outcomes**: Completed 1
+- **Plan Deviation**: —
+- **Data Coverage**: 2/2 days with records, 2/3 sessions with timestamps, 2 quality ratings
+- **First / Last Focus Session**: 2025-11-03 23:50 / 2025-11-04 00:10
+- **Time-of-day Breakdown**: 00:00 20 min · 06:00 0 min · 12:00 0 min · 18:00 10 min
+- **UTC Reporting Bounds**: 2025-11-02T20:30:00.000Z – 2025-11-04T20:30:00.000Z

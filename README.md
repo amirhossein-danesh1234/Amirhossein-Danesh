@@ -53,3 +53,7 @@ Deploy from the clean GitHub main revision with scripts/deploy.ps1. The activati
 Uploads use the service state directory configured by HAMNAVA_MEDIA_DIR. The default deployment stores files under /var/lib/hamnava/media. Individual files are limited to 32 MiB and total stored media to 256 MiB. Include the media directory in backups. The public API serves uploaded files only when an accessible song links to them through a public recording. External media links follow the access rules of their source.
 
 Practice history, the microphone tuner, structured scores and MusicXML, arrangements, and camera recording are future product work. Practice history can build on the piece and take IDs. A tuner needs explicit microphone access and calibration. Structured notation needs a duration and pitch model before adding import or export. Arrangements and capture can build on the recording archive. Current transposition uses twelve semitones. Koron and sori tokens are preserved as written.
+
+## Focus Tracker
+
+The Windows widget and private web dashboard are documented in [Focus Tracker](focus-tracker/README.md).
