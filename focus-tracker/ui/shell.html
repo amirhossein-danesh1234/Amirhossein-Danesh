@@ -36,7 +36,7 @@
           <button type="button" data-mode="timer" aria-pressed="true">تایمر</button>
           <button type="button" data-mode="stopwatch" aria-pressed="false">کرنومتر</button>
         </div>
-        <div class="readout" id="main-readout" role="timer" dir="rtl">
+        <div class="readout" id="main-readout" role="timer" dir="ltr">
           <div class="unit"><strong data-minutes dir="ltr">۲۵</strong><small>دقیقه</small></div>
           <span class="colon" aria-hidden="true">:</span>
           <div class="unit"><strong data-seconds dir="ltr">۰۰</strong><small>ثانیه</small></div>
@@ -59,12 +59,12 @@
     </main>
   </div>
   <div id="float-view" class="floating" hidden>
-    <div class="readout mini pywebview-drag-region" id="float-readout" role="timer" dir="rtl">
-      <svg class="grip pywebview-drag-region" aria-hidden="true"><use href="#i-grip"></use></svg>
+    <div class="readout mini pywebview-drag-region" id="float-readout" role="timer" dir="ltr">
       <div class="unit pywebview-drag-region"><strong class="pywebview-drag-region" data-minutes dir="ltr">۲۵</strong></div>
       <span class="colon pywebview-drag-region" aria-hidden="true">:</span>
       <div class="unit pywebview-drag-region"><strong class="pywebview-drag-region" data-seconds dir="ltr">۰۰</strong></div>
       <span class="overtime pywebview-drag-region" hidden aria-label="زمان اضافه">+</span>
+      <svg class="grip pywebview-drag-region" aria-hidden="true"><use href="#i-grip"></use></svg>
     </div>
     <div class="float-actions">
       <button type="button" class="icon" id="float-pause" title="مکث" aria-label="مکث"><svg><use href="#i-pause"></use></svg></button>
