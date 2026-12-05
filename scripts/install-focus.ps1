@@ -1,4 +1,4 @@
-param([switch]$Startup, [switch]$Open, [switch]$ReplaceIdle)
+param([switch]$Startup, [switch]$Open, [switch]$ReplaceIdle, [string]$PeydaFontDirectory)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $target = Join-Path $env:LOCALAPPDATA 'Programs/Focus Tracker'
@@ -11,7 +11,16 @@ Push-Location $work
 try {
     python -c "from PIL import Image; import sys; Image.open(sys.argv[1]).save('focus.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])" (Join-Path $root 'public/focus/icon.png')
     if ($LASTEXITCODE) { throw 'Icon generation failed.' }
-    python -m PyInstaller --noconfirm --clean --windowed --name 'Focus Tracker' --icon focus.ico --add-data "$source/schema.sql;." --add-data "$source/performance_schema.sql;." --add-data "$source/ui;assets" --add-data "$root/public/focus;assets" --collect-data tzdata --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtWebEngineQuick "$source/desktop.py"
+    $fontArgs = @()
+    if ($PeydaFontDirectory) {
+        $fontBundle = Join-Path $work 'peyda'
+        New-Item -ItemType Directory -Path $fontBundle | Out-Null
+        foreach ($file in 'Peyda-Regular.ttf','Peyda-SemiBold.ttf','Peyda-Bold.ttf') {
+            Copy-Item -LiteralPath (Join-Path $PeydaFontDirectory $file) -Destination $fontBundle
+        }
+        $fontArgs = @('--add-data', "$fontBundle;assets/fonts")
+    }
+    python -m PyInstaller --noconfirm --clean --windowed --name 'Focus Tracker' --icon focus.ico --add-data "$source/schema.sql;." --add-data "$source/performance_schema.sql;." --add-data "$source/ui;assets" --add-data "$root/public/focus;assets" --collect-data tzdata --collect-all webview --hidden-import webview.platforms.winforms --hidden-import pystray._win32 --exclude-module PySide6 --exclude-module PyQt6 --exclude-module PyQt5 @fontArgs "$source/desktop.py"
     if ($LASTEXITCODE) { throw 'Windows packaging failed.' }
     $running = @(Get-Process -Name 'Focus Tracker' -ErrorAction SilentlyContinue | Where-Object Path -eq $exe)
     if ($running.Count) {

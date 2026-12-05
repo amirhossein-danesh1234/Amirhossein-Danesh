@@ -1,6 +1,6 @@
 # Focus Tracker
 
-Persian Windows widget and private web dashboard for personal focus. The Windows application writes to a local SQLite database. The web dashboard shows synchronized history and analytics. Create or edit sessions in the widget or its local dashboard.
+Persian Windows widget built with pywebview on Microsoft Edge WebView2, alongside a private web dashboard for personal focus. The Windows application writes to a local SQLite database. The web dashboard shows synchronized history and analytics. Create or edit sessions in the widget or its local dashboard.
 
 ## Use
 
@@ -32,6 +32,8 @@ On Windows, install the pinned packages in an isolated Python 3.13 environment a
     python -m pip install -r focus-tracker/requirements.txt
     pwsh -File scripts/install-focus.ps1 -Startup -Open
 
+Microsoft Edge WebView2 Runtime must be installed. To use licensed local copies of Peyda, pass their containing directory as the -PeydaFontDirectory option. The installer uses only the Regular, SemiBold, and Bold TTF files. These font files are installed on the current device and are outside the repository and web deployment.
+
 Exit the widget from its tray menu before upgrading. An upgrade from version 0 first creates and verifies a dated SQLite backup under the local data folder's backups directory. Startup is a current-user Run entry and can be changed in the app. A Start menu shortcut points to the installed executable.
 
 The existing Astro release deploys the static dashboard. The loopback service uses Python 3.12 and SQLite, with a persistent database under /var/lib/focus-tracker. On the configured Windows laptop, run focus-tracker/provision.py with Python to provision or verify the server signing key. The access key stays protected by Windows DPAPI. The origin only receives authenticated AES-GCM ciphertext and opaque record IDs and revisions. Use the existing deployment script with -StaticOnly to update Focus Tracker and the static release without restarting Hamnava.
@@ -40,8 +42,7 @@ The existing Astro release deploys the static dashboard. The loopback service us
 
     python -m unittest discover -s focus-tracker -v
     node focus-tracker/test_analytics.mjs
-    python focus-tracker/smoke_desktop.py
     node focus-tracker/smoke_center.mjs
     npm run build
 
-For the Chrome test, install Playwright locally or set FOCUS_PLAYWRIGHT to the existing Playwright module directory. The analytical tests use fixed dates. The desktop and sync smoke tests use temporary databases. Coverage measures recorded sessions and days only. Intervals that overlap are merged for totals, and an untimed record is included by its entered local date. Windows lock and power notifications stop tracking between confirmed checkpoints. When a session needs review, the user decides whether to resume it, save the confirmed duration, or discard it.
+For the Chrome test, install Playwright locally or set FOCUS_PLAYWRIGHT to the existing Playwright module directory. The analytical tests use fixed dates. The desktop controller, UI, and sync smoke tests use temporary databases. Coverage measures recorded sessions and days only. Intervals that overlap are merged for totals, and an untimed record is included by its entered local date. Windows lock and power notifications stop tracking between confirmed checkpoints. When a session needs review, the user decides whether to resume it, save the confirmed duration, or discard it.

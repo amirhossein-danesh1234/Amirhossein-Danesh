@@ -218,6 +218,15 @@ class Performance:
     def __init__(self, store):
         self.store = store
 
+    def event_categories(self):
+        with self.store.connect() as db:
+            return read_rows(db, "event_categories")
+
+    def daily_checkin(self, day):
+        with self.store.connect() as db:
+            record = db.execute("SELECT fields FROM checkins WHERE kind='daily' AND day=?", (day,)).fetchone()
+            return json.loads(record[0]) if record else {}
+
     def snapshot(self):
         with self.store.connect() as db:
             db.execute("BEGIN")

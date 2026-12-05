@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Focus Tracker</title>
+  <link rel="icon" href="/focus/icon.png">
+  <link rel="stylesheet" href="/focus/shell.css">
+  <script type="module" src="/focus/shell.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v3m0 12.4v3M2.8 12h3m12.4 0h3m-2.7-6.5-2.1 2.1M7.6 16.4l-2.1 2.1m0-13 2.1 2.1m8.8 8.8 2.1 2.1"/><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.8"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-7 7M10 6H5v13h13v-5"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 15v-3m3 3V9m3 6v-5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.1"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01m7 0h.01m7 0h.01" stroke-width="3"/></symbol>
+  </defs></svg>
+  <div id="main-view" class="window" hidden>
+    <header class="titlebar">
+      <div class="brand pywebview-drag-region"><img src="/focus/icon.png" width="30" height="30" alt=""><b dir="ltr">Focus Tracker</b></div>
+      <div class="chrome"><button type="button" class="icon subtle" id="settings" title="تنظیمات" aria-label="تنظیمات"><svg><use href="#i-gear"></use></svg></button><button type="button" class="icon subtle" id="minimize" title="مینیمایز" aria-label="مینیمایز"><svg><use href="#i-minus"></use></svg></button><button type="button" class="icon subtle close" id="close-window" title="رفتن به Tray" aria-label="رفتن به Tray"><svg><use href="#i-close"></use></svg></button></div>
+    </header>
+    <main>
+      <div class="intro"><div><h1>زمان تمرکز</h1><p id="subtitle">برای یک جلسهٔ تازه آماده‌اید.</p></div><div class="today"><span>امروز</span><strong id="today">—</strong></div></div>
+      <section class="timer" aria-label="تایمر و کرنومتر">
+        <div class="segment" id="mode-buttons" aria-label="حالت جلسه">
+          <button type="button" data-mode="timer" aria-pressed="true">تایمر</button>
+          <button type="button" data-mode="stopwatch" aria-pressed="false">کرنومتر</button>
+        </div>
+        <div class="readout" id="main-readout" role="timer" dir="rtl">
+          <div class="unit"><strong data-minutes dir="ltr">۲۵</strong><small>دقیقه</small></div>
+          <span class="colon" aria-hidden="true">:</span>
+          <div class="unit"><strong data-seconds dir="ltr">۰۰</strong><small>ثانیه</small></div>
+          <span class="overtime" hidden aria-label="زمان اضافه">+</span>
+        </div>
+        <div class="presets" id="presets"><button type="button" data-preset="25" aria-pressed="true">۲۵</button><button type="button" data-preset="45" aria-pressed="false">۴۵</button><button type="button" data-preset="60" aria-pressed="false">۶۰</button><button type="button" data-preset="90" aria-pressed="false">۹۰</button><button type="button" id="custom">دلخواه</button></div>
+        <div class="timer-actions">
+          <button class="primary" type="button" id="start"><svg><use href="#i-play"></use></svg><span>شروع</span></button>
+          <button class="danger" type="button" id="main-stop" hidden><svg><use href="#i-stop"></use></svg><span>توقف</span></button>
+          <button type="button" id="reset" class="icon secondary" hidden aria-label="پاک کردن جلسه" title="پاک کردن جلسه"><svg><use href="#i-close"></use></svg></button>
+        </div>
+      </section>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <nav class="shortcuts" aria-label="عملیات سریع">
+        <button type="button" id="manual"><svg><use href="#i-add"></use></svg>ثبت دستی</button>
+        <button type="button" id="dashboard"><svg><use href="#i-grid"></use></svg>داشبورد</button>
+        <button type="button" id="more" aria-expanded="false" aria-haspopup="true"><svg><use href="#i-more"></use></svg>بیشتر</button>
+      </nav>
+      <div id="quick-menu" class="menu" hidden><button type="button" data-sheet="details">جزئیات جلسه</button><button type="button" data-sheet="daily">وضعیت امروز</button><button type="button" data-sheet="event">ثبت رویداد</button><button type="button" id="center">مرکز داده و خروجی</button></div>
+    </main>
+  </div>
+  <div id="float-view" class="floating" hidden>
+    <div class="readout mini pywebview-drag-region" id="float-readout" role="timer" dir="rtl">
+      <svg class="grip pywebview-drag-region" aria-hidden="true"><use href="#i-grip"></use></svg>
+      <div class="unit pywebview-drag-region"><strong class="pywebview-drag-region" data-minutes dir="ltr">۲۵</strong></div>
+      <span class="colon pywebview-drag-region" aria-hidden="true">:</span>
+      <div class="unit pywebview-drag-region"><strong class="pywebview-drag-region" data-seconds dir="ltr">۰۰</strong></div>
+      <span class="overtime pywebview-drag-region" hidden aria-label="زمان اضافه">+</span>
+    </div>
+    <div class="float-actions">
+      <button type="button" class="icon" id="float-pause" title="مکث" aria-label="مکث"><svg><use href="#i-pause"></use></svg></button>
+      <button type="button" class="icon danger" id="float-stop" title="توقف و ذخیره" aria-label="توقف و ذخیره"><svg><use href="#i-stop"></use></svg></button>
+      <button type="button" class="icon subtle" id="expand" title="پنجرهٔ اصلی" aria-label="پنجرهٔ اصلی"><svg><use href="#i-expand"></use></svg></button>
+    </div>
+  </div>
+  <dialog id="sheet">
+    <form id="sheet-form">
+      <header class="sheet-header"><div><h2 id="sheet-title"></h2><p id="sheet-hint" hidden></p></div><button type="button" class="icon subtle" id="sheet-close" aria-label="بستن"><svg><use href="#i-close"></use></svg></button></header>
+      <div class="sheet-body" id="sheet-fields"></div>
+      <p class="sheet-error" id="sheet-error" role="alert" hidden></p>
+      <footer class="sheet-actions"><button type="submit" class="primary" id="sheet-save">ذخیره</button><button type="button" class="secondary" id="sheet-cancel">انصراف</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

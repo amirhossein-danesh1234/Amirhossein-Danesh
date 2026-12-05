@@ -14,10 +14,15 @@ from server import Handler
 ASSETS = {"index.html": "text/html; charset=utf-8", "dashboard.js": "text/javascript; charset=utf-8",
           "analytics.js": "text/javascript; charset=utf-8", "dashboard.css": "text/css; charset=utf-8", "icon.png": "image/png",
           "center.html": "text/html; charset=utf-8", "center.css": "text/css; charset=utf-8",
-          "center.js": "text/javascript; charset=utf-8"}
-PRIVATE = {"center.html", "center.css", "center.js"}
+          "center.js": "text/javascript; charset=utf-8",
+          "shell.html": "text/html; charset=utf-8", "shell.css": "text/css; charset=utf-8",
+          "shell.js": "text/javascript; charset=utf-8"}
+SHELL = {"shell.html", "shell.css", "shell.js"}
+PRIVATE = {"center.html", "center.css", "center.js"} | SHELL
+FONTS = {"fonts/Peyda-Regular.ttf", "fonts/Peyda-SemiBold.ttf", "fonts/Peyda-Bold.ttf"}
 LOCAL = "/focus/api/local"
 CENTER = "/focus/api/performance"
+DESKTOP = "/focus/api/desktop"
 
 
 class LocalHandler(Handler):
@@ -26,18 +31,30 @@ class LocalHandler(Handler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path in (LOCAL, CENTER):
+        if path in (LOCAL, CENTER, DESKTOP):
             if not self.authorized():
                 self.send(401, {"error": "دسترسی نامعتبر است."})
             elif path == LOCAL:
                 self.send(200, {"rows": self.server.store.rows(), "categories": self.server.store.category_list(),
                                 "goal": self.server.store.setting("goal", 0)})
+            elif path == DESKTOP:
+                if self.server.desktop:
+                    self.send(200, self.server.desktop.state())
+                else:
+                    self.send(404, {"error": "Not found"})
             else:
                 self.send(200, {"data": self.server.performance.snapshot(), "fields": FORM_FIELDS,
                                 "kinds": KINDS, "parents": PARENTS})
             return
         name = path.removeprefix("/focus/") or "index.html"
-        if not path.startswith("/focus/") or name not in ASSETS:
+        if path.startswith("/focus/") and name in FONTS:
+            font = self.server.fonts / Path(name).name if self.server.fonts else None
+            if font and font.is_file():
+                self.send(200, font.read_bytes(), "font/ttf")
+            else:
+                self.send(404, {"error": "Not found"})
+            return
+        if not path.startswith("/focus/") or name not in ASSETS or (name in SHELL and not self.server.desktop):
             self.send(404, {"error": "Not found"})
             return
         folder = self.server.ui if name in PRIVATE else self.server.assets
@@ -107,23 +124,30 @@ class LocalHandler(Handler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in (LOCAL, CENTER) or not self.authorized():
+        if path not in (LOCAL, CENTER, DESKTOP) or not self.authorized():
             self.send(401, {"error": "دسترسی نامعتبر است."})
             return
         try:
             body = json.loads(self.body())
             if not isinstance(body, dict):
                 raise ValueError("درخواست نامعتبر است.")
-            (self.original if path == LOCAL else self.center)(body)
+            if path == DESKTOP:
+                if self.server.desktop:
+                    self.send(200, self.server.desktop.command(body))
+                else:
+                    self.send(404, {"error": "Not found"})
+            else:
+                (self.original if path == LOCAL else self.center)(body)
         except (KeyError, ValueError, TypeError, OverflowError, sqlite3.Error) as exc:
             self.send(400, {"error": str(exc)})
 
 
-def start_local(store, token, assets: Path):
+def start_local(store, token, assets: Path, desktop=None, fonts=None):
     server = ThreadingHTTPServer(("127.0.0.1", 0), LocalHandler)
     server.store, server.token, server.assets = store, token, assets
     folder = Path(__file__).resolve().parent
     server.ui = folder / "ui" if (folder / "ui").exists() else assets
     server.performance = Performance(store)
+    server.desktop, server.fonts = desktop, fonts
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server

@@ -1,4 +1,7 @@
-:root{color-scheme:light;--bg:#f8f8fa;--panel:#fff;--soft:#f3f3f6;--ink:#25252d;--muted:#626271;--border:#e1e1e7;--primary:#25252d;--inverse:#fff;--accent:#4858a8;--personal:#5069d6;--work:#9a68cc;--context:#18866d;--agent:#a66a1e;font:14px/1.65 "Segoe UI",Tahoma,sans-serif}
+@font-face{font-family:Peyda;src:url('/focus/fonts/Peyda-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Peyda;src:url('/focus/fonts/Peyda-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:Peyda;src:url('/focus/fonts/Peyda-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{color-scheme:light;--bg:#f8f8fa;--panel:#fff;--soft:#f3f3f6;--ink:#25252d;--muted:#626271;--border:#e1e1e7;--primary:#25252d;--inverse:#fff;--accent:#4858a8;--personal:#5069d6;--work:#9a68cc;--context:#18866d;--agent:#a66a1e;font:14px/1.65 Peyda,"Segoe UI",Tahoma,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink)}
