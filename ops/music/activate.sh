@@ -141,7 +141,12 @@ check_origin() {
 check_origin amirhossein-danesh.ir /
 if $focus_changed; then
   check_origin amirhossein-danesh.ir /focus/
-  status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 --resolve amirhossein-danesh.ir:80:127.0.0.1 http://amirhossein-danesh.ir/focus/api/sessions)
+  for attempt in 1 2 3 4 5; do
+    status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 --resolve amirhossein-danesh.ir:80:127.0.0.1 http://amirhossein-danesh.ir/focus/api/sessions || true)
+    if [[ $status == 401 ]]; then break; fi
+    sleep 1
+  done
+  echo "Focus Tracker unsigned API returned HTTP $status"
   test "$status" = 401
 fi
 check_origin esferizname.amirhossein-danesh.ir /
